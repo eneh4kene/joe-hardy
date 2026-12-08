@@ -16,7 +16,7 @@ export default async (req) => {
 
   const origin = new URL(req.url).origin;
   const params = {
-    success_url: origin + '/?checkout=success',
+    success_url: origin + '/?checkout=success&session_id={CHECKOUT_SESSION_ID}',
     cancel_url: origin + '/?checkout=cancelled',
     phone_number_collection: { enabled: true },
     allow_promotion_codes: true,

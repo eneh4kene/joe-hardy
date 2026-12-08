@@ -1527,6 +1527,11 @@
 
     const checkoutState = new URLSearchParams(location.search).get('checkout');
     if (checkoutState) {
+      const sessionId = new URLSearchParams(location.search).get('session_id');
+      if (checkoutState === 'success' && sessionId) {
+        // Backup trigger for Joe's order email (Stripe's webhook is the main one).
+        fetch('/api/order-alert', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ session_id: sessionId }), keepalive: true }).catch(() => {});
+      }
       history.replaceState(null, '', location.pathname + location.hash);
       toast(checkoutState === 'success'
         ? 'Payment received — thank you! Joe will be in touch shortly to get you started.'
