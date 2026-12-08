@@ -28,6 +28,7 @@
     /* ===== RESET ===== */
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     html { scroll-behavior: smooth; }
+    [hidden] { display: none !important; }
     body {
       background: #0A0A0A;
       color: #FFFFFF;
@@ -654,7 +655,8 @@
     /* ── PHOTO STRIP ── */
     .photo-strip {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-auto-flow: column;
+      grid-auto-columns: 1fr;
       height: 400px;
       overflow: hidden;
     }
@@ -678,8 +680,8 @@
       background: linear-gradient(to bottom, transparent 45%, rgba(0,0,0,0.55) 100%);
     }
     @media (max-width: 600px) {
-      .photo-strip { grid-template-columns: 1fr; height: 260px; }
-      .photo-strip-item:last-child { display: none; }
+      .photo-strip { height: 260px; }
+      .photo-strip-item:not(:first-child) { display: none; }
     }
 
     /* ===== MERCH ===== */
@@ -764,8 +766,24 @@
     }
     .btn-order:hover { background: rgba(245,197,24,0.15); border-color: var(--gold); }
 
-    .mcard-buybutton { min-height: 34px; }
-    .mcard-buybutton .shopify-buy-frame { display: block; width: 100%; }
+    .mcard-desc { font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+    .mcard-sizes { font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); margin-bottom: 10px; }
+    .pkg-desc { color: var(--muted); font-size: 14px; max-width: 640px; margin-bottom: 14px; }
+    .pricing-empty { text-align: center; color: var(--muted); }
+    .pcard.off, .mcard.off { opacity: 0.5; }
+    .btn-book.is-off, .btn-order.is-off { pointer-events: none; border-style: dashed; color: var(--muted); }
+    .btn-book.is-busy, .btn-order.is-busy { opacity: 0.6; pointer-events: none; }
+    .toast {
+      position: fixed; left: 50%; bottom: 28px; z-index: 10000;
+      transform: translate(-50%, 20px); opacity: 0;
+      max-width: min(92vw, 460px); padding: 14px 20px;
+      background: var(--card); color: var(--white);
+      border: 1px solid var(--gold); border-radius: 6px;
+      font-size: 14px; text-align: center;
+      box-shadow: 0 12px 40px rgba(0,0,0,0.6);
+      transition: opacity 0.3s, transform 0.3s var(--ease-out);
+    }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
 
     .merch-note {
       font-size: 13px; color: var(--muted);
@@ -1024,13 +1042,13 @@
     <div class="hero-inner">
       <div class="hero-chip">
         <span class="hero-chip-dot" aria-hidden="true"></span>
-        Personal Training &middot; Online &amp; In Person
+        <span id="hero-chip">Personal Training &middot; Online &amp; In Person</span>
       </div>
       <h1 class="hero-h1">
         <span class="hero-name">JOE HARDY</span>
         <span class="hero-fitness">FITNESS</span>
       </h1>
-      <p class="hero-sub">Get Fit, Stronger &amp; Motivated!</p>
+      <p class="hero-sub" id="hero-tagline">Get Fit, Stronger &amp; Motivated!</p>
       <div class="hero-btns">
         <a href="#pricing" class="btn-gold">
           View Packages
@@ -1063,7 +1081,8 @@
           <div class="img-frame">
             <div class="img-clip">
               <img
-                src="./images/joe-about.jpg"
+                id="about-photo"
+                src="/images/joe-about.jpg"
                 alt="Joe Hardy — certified personal trainer"
                 width="500" height="600"
                 loading="eager"
@@ -1075,13 +1094,11 @@
         <div class="about-text fade-up" style="transition-delay:0.18s">
           <div class="eyebrow">01 / About</div>
           <h2 id="about-h">YOUR<br>COACH</h2>
-          <!-- REPLACE: Joe to personalise this bio -->
-          <p>Joe Hardy is a certified personal trainer dedicated to helping you build muscle, burn fat, and stay motivated — whether you train online or face to face.</p>
-          <div class="chips">
+          <p id="about-bio">Joe Hardy is a certified personal trainer dedicated to helping you build muscle, burn fat, and stay motivated — whether you train online or face to face.</p>
+          <div class="chips" id="about-highlights">
             <div class="chip"><span class="chip-tick" aria-hidden="true">✓</span> Tailored Workout Plans</div>
             <div class="chip"><span class="chip-tick" aria-hidden="true">✓</span> Nutrition Guidance</div>
             <div class="chip"><span class="chip-tick" aria-hidden="true">✓</span> Accountability &amp; Motivation</div>
-            <!-- ADD more certs here -->
           </div>
         </div>
 
@@ -1090,13 +1107,13 @@
   </section>
 
   <!-- ── PHOTO STRIP ── -->
-  <section class="photo-strip" aria-label="Joe Hardy training in the gym">
+  <section class="photo-strip" id="gallery" aria-label="Joe Hardy training in the gym">
     <div class="photo-strip-item">
-      <img src="./images/joe-action.jpg" alt="Joe Hardy holding a weight plate" loading="lazy">
+      <img src="/images/joe-action.jpg" alt="Joe Hardy holding a weight plate" loading="lazy">
       <div class="photo-strip-overlay"></div>
     </div>
     <div class="photo-strip-item">
-      <img src="./images/joe-training.jpg" alt="Joe Hardy training with dumbbells" loading="lazy">
+      <img src="/images/joe-training.jpg" alt="Joe Hardy training with dumbbells" loading="lazy">
       <div class="photo-strip-overlay"></div>
     </div>
   </section>
@@ -1111,131 +1128,17 @@
       <div class="pricing-head fade-up">
         <div class="eyebrow" style="justify-content:center">02 / Pricing</div>
         <h2 id="pricing-h">PACKAGES</h2>
-        <p>Choose the plan that fits your goals.</p>
+        <p id="pricing-sub">Choose the plan that fits your goals.</p>
       </div>
 
-      <div class="tabs fade-up" role="tablist" aria-label="Training type">
-        <button class="tab on" id="t-ip" role="tab" aria-selected="true"  aria-controls="p-ip">In Person</button>
-        <button class="tab"    id="t-ol" role="tab" aria-selected="false" aria-controls="p-ol">Online</button>
+      <!-- Categories, packages and prices are rendered from the admin content (see renderPricing). -->
+      <div id="pricing-root" aria-busy="true">
+        <div class="cards">
+          <div class="skel"><div class="skel-body"><div class="skel-line"></div><div class="skel-line short"></div></div></div>
+          <div class="skel"><div class="skel-body"><div class="skel-line"></div><div class="skel-line short"></div></div></div>
+          <div class="skel"><div class="skel-body"><div class="skel-line"></div><div class="skel-line short"></div></div></div>
+        </div>
       </div>
-
-      <!-- ── IN PERSON ── -->
-      <div class="tab-panel on" id="p-ip" role="tabpanel" aria-labelledby="t-ip">
-
-        <div class="pkg fade-up">
-          <div class="pkg-label">1:1 In Person Personal Training</div>
-          <div class="pkg-tags">
-            <span class="pkg-tag">Tailored Workout Plans</span>
-            <span class="pkg-tag">Nutrition Guidance</span>
-            <span class="pkg-tag">Accountability &amp; Motivation</span>
-          </div>
-          <div class="cards">
-            <div class="pcard fade-up">
-              <div class="plabel">Per Session</div>
-              <div class="pprice" id="ip-1to1-ps">£80</div>
-              <a href="mailto:naxyjoe999@gmail.com?subject=In%20Person%201%3A1%20Training%20Enquiry" class="btn-book" id="book-ip-1to1-ps">Book Now</a>
-            </div>
-            <div class="pcard fade-up" style="transition-delay:.06s">
-              <div class="plabel">5 Sessions</div>
-              <div class="pprice" id="ip-1to1-5s">£250</div>
-              <a href="mailto:naxyjoe999@gmail.com?subject=In%20Person%201%3A1%20Training%20Enquiry" class="btn-book" id="book-ip-1to1-5s">Book Now</a>
-            </div>
-            <div class="pcard hot fade-up" style="transition-delay:.12s">
-              <div class="badge-hot">Best Value ★</div>
-              <div class="plabel">10 Sessions</div>
-              <div class="pprice" id="ip-1to1-10s">£400</div>
-              <a href="mailto:naxyjoe999@gmail.com?subject=In%20Person%201%3A1%20Training%20Enquiry" class="btn-book" id="book-ip-1to1-10s">Book Now</a>
-            </div>
-          </div>
-        </div>
-
-        <div class="pkg fade-up">
-          <div class="pkg-label">Couple Package</div>
-          <div class="pkg-tags">
-            <span class="pkg-tag">Train Together</span>
-            <span class="pkg-tag">Shared Goals</span>
-            <span class="pkg-tag">Nutrition &amp; Lifestyle Coaching</span>
-          </div>
-          <div class="cards">
-            <div class="pcard fade-up">
-              <div class="plabel">Per Session</div>
-              <div class="pprice" id="ip-cp-ps">£150</div>
-              <a href="mailto:naxyjoe999@gmail.com?subject=In%20Person%20Couple%20Package%20Enquiry" class="btn-book" id="book-ip-cp-ps">Book Now</a>
-            </div>
-            <div class="pcard fade-up" style="transition-delay:.06s">
-              <div class="plabel">5 Sessions</div>
-              <div class="pprice" id="ip-cp-5s">£400</div>
-              <a href="mailto:naxyjoe999@gmail.com?subject=In%20Person%20Couple%20Package%20Enquiry" class="btn-book" id="book-ip-cp-5s">Book Now</a>
-            </div>
-            <div class="pcard hot fade-up" style="transition-delay:.12s">
-              <div class="badge-hot">Best Value ★</div>
-              <div class="plabel">10 Sessions</div>
-              <div class="pprice" id="ip-cp-10s">£600</div>
-              <a href="mailto:naxyjoe999@gmail.com?subject=In%20Person%20Couple%20Package%20Enquiry" class="btn-book" id="book-ip-cp-10s">Book Now</a>
-            </div>
-          </div>
-        </div>
-
-      </div><!-- /p-ip -->
-
-      <!-- ── ONLINE ── -->
-      <div class="tab-panel" id="p-ol" role="tabpanel" aria-labelledby="t-ol">
-
-        <div class="pkg fade-up">
-          <div class="pkg-label">1:1 Online Personal Training</div>
-          <div class="pkg-tags">
-            <span class="pkg-tag">Tailored Workout Plans</span>
-            <span class="pkg-tag">Nutrition Guidance</span>
-            <span class="pkg-tag">Accountability &amp; Motivation</span>
-          </div>
-          <div class="cards">
-            <div class="pcard fade-up">
-              <div class="plabel">Per Session</div>
-              <div class="pprice" id="ol-1to1-ps">£50</div>
-              <a href="mailto:naxyjoe999@gmail.com?subject=Online%201%3A1%20Training%20Enquiry" class="btn-book" id="book-ol-1to1-ps">Book Now</a>
-            </div>
-            <div class="pcard fade-up" style="transition-delay:.06s">
-              <div class="plabel">5 Sessions</div>
-              <div class="pprice" id="ol-1to1-5s">£200</div>
-              <a href="mailto:naxyjoe999@gmail.com?subject=Online%201%3A1%20Training%20Enquiry" class="btn-book" id="book-ol-1to1-5s">Book Now</a>
-            </div>
-            <div class="pcard hot fade-up" style="transition-delay:.12s">
-              <div class="badge-hot">Best Value ★</div>
-              <div class="plabel">10 Sessions</div>
-              <div class="pprice" id="ol-1to1-10s">£300</div>
-              <a href="mailto:naxyjoe999@gmail.com?subject=Online%201%3A1%20Training%20Enquiry" class="btn-book" id="book-ol-1to1-10s">Book Now</a>
-            </div>
-          </div>
-        </div>
-
-        <div class="pkg fade-up">
-          <div class="pkg-label">Couple Online Package</div>
-          <div class="pkg-tags">
-            <span class="pkg-tag">Train Together</span>
-            <span class="pkg-tag">Shared Goals</span>
-            <span class="pkg-tag">Nutrition &amp; Lifestyle Coaching</span>
-          </div>
-          <div class="cards">
-            <div class="pcard fade-up">
-              <div class="plabel">Per Session</div>
-              <div class="pprice" id="ol-cp-ps">£80</div>
-              <a href="mailto:naxyjoe999@gmail.com?subject=Online%20Couple%20Package%20Enquiry" class="btn-book" id="book-ol-cp-ps">Book Now</a>
-            </div>
-            <div class="pcard fade-up" style="transition-delay:.06s">
-              <div class="plabel">5 Sessions</div>
-              <div class="pprice" id="ol-cp-5s">£300</div>
-              <a href="mailto:naxyjoe999@gmail.com?subject=Online%20Couple%20Package%20Enquiry" class="btn-book" id="book-ol-cp-5s">Book Now</a>
-            </div>
-            <div class="pcard hot fade-up" style="transition-delay:.12s">
-              <div class="badge-hot">Best Value ★</div>
-              <div class="plabel">10 Sessions</div>
-              <div class="pprice" id="ol-cp-10s">£500</div>
-              <a href="mailto:naxyjoe999@gmail.com?subject=Online%20Couple%20Package%20Enquiry" class="btn-book" id="book-ol-cp-10s">Book Now</a>
-            </div>
-          </div>
-        </div>
-
-      </div><!-- /p-ol -->
 
     </div>
   </section>
@@ -1250,7 +1153,7 @@
       <div class="merch-head fade-up">
         <div class="eyebrow">03 / Shop</div>
         <h2 id="merch-h">GEAR</h2>
-        <p>Rep the brand. All items available in multiple sizes.</p>
+        <p id="merch-sub">Rep the brand. All items available in multiple sizes.</p>
       </div>
 
       <div class="merch-grid" id="merch-grid">
@@ -1262,7 +1165,7 @@
         <div class="skel"><div class="skel-inner"></div><div class="skel-body"><div class="skel-line"></div><div class="skel-line short"></div></div></div>
       </div>
 
-      <p class="merch-note">Message us to check availability and sizes. Orders fulfilled directly.</p>
+      <p class="merch-note" id="merch-note">Message us to check availability and sizes. Orders fulfilled directly.</p>
 
     </div>
   </section>
@@ -1294,12 +1197,10 @@
             </a>
           </div>
           <div class="socials">
-            <!-- REPLACE: instagram URL -->
             <a href="#" class="slink" aria-label="Follow Joe on Instagram">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
               Instagram
             </a>
-            <!-- REPLACE: tiktok URL -->
             <a href="#" class="slink" aria-label="Follow Joe on TikTok">
               <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.77 0 2.89 2.89 0 0 1 2.89-2.89c.28 0 .54.04.79.1V9.01a6.33 6.33 0 0 0-.79-.05 6.34 6.34 0 0 0 0 12.68 6.34 6.34 0 0 0 6.33-6.34V8.69a8.27 8.27 0 0 0 4.83 1.54V6.78a4.85 4.85 0 0 1-1.06-.09z"/></svg>
               TikTok
@@ -1313,7 +1214,7 @@
 
         <div class="referral fade-up" style="transition-delay:0.18s">
           <h3>REFER<br>A FRIEND</h3>
-          <p>Get 75% off your next monthly subscription when you refer a friend who signs up.</p>
+          <p id="referral-text">Get 75% off your next monthly subscription when you refer a friend who signs up.</p>
           <a href="mailto:naxyjoe999@gmail.com?subject=Referral" class="btn-ref">
             Share the link
             <svg width="13" height="13" viewBox="0 0 13 13" fill="none" aria-hidden="true">
@@ -1329,7 +1230,7 @@
   <!-- ═══════════════════════════════════════ FOOTER -->
   <footer role="contentinfo">
     <span class="ft-logo">JOE HARDY FITNESS</span>
-    <p class="ft-tag">Get Fit, Stronger &amp; Motivated!</p>
+    <p class="ft-tag" id="footer-tagline">Get Fit, Stronger &amp; Motivated!</p>
     <nav aria-label="Footer navigation">
       <ul class="ft-nav">
         <li><a href="#about">About</a></li>
@@ -1355,56 +1256,6 @@
     }
     window.addEventListener('scroll', onScroll, { passive: true });
 
-    /* ── SITE SETTINGS (email / phone / socials / referral, from the CMS) ── */
-    async function loadSettings() {
-      let s = null;
-      try {
-        const r = await fetch('/_data/settings.json');
-        if (r.ok) s = await r.json();
-      } catch {}
-
-      // email: rewrite every mailto: link, preserving each one's own ?subject=... query
-      if (s && s.email) {
-        document.querySelectorAll('a[href^="mailto:"]').forEach(a => {
-          const href = a.getAttribute('href');
-          const query = href.includes('?') ? href.slice(href.indexOf('?')) : '';
-          a.setAttribute('href', 'mailto:' + s.email + query);
-        });
-      }
-
-      // phone: rewrite the WhatsApp link
-      if (s && s.phone) {
-        const digits = s.phone.replace(/[^\d]/g, '');
-        document.querySelectorAll('a[href^="https://wa.me/"]').forEach(a => {
-          a.setAttribute('href', 'https://wa.me/' + digits);
-        });
-      }
-
-      // socials: enable each icon only once it has a real (non "#") URL
-      const socialUrls = { Instagram: s && s.instagram, TikTok: s && s.tiktok, YouTube: s && s.youtube };
-      document.querySelectorAll('.slink').forEach(a => {
-        const label = a.getAttribute('aria-label') || '';
-        const match = Object.keys(socialUrls).find(name => label.includes(name));
-        const url = match && socialUrls[match];
-        if (url && url !== '#') {
-          a.setAttribute('href', url);
-          a.setAttribute('target', '_blank');
-          a.setAttribute('rel', 'noopener noreferrer');
-        } else {
-          a.setAttribute('href', '#');
-          a.addEventListener('click', e => e.preventDefault());
-          a.setAttribute('aria-disabled', 'true');
-          a.style.opacity = '0.5';
-        }
-      });
-
-      // referral text
-      if (s && s.referral) {
-        const refP = document.querySelector('.referral p');
-        if (refP) refP.textContent = s.referral;
-      }
-    }
-
     /* ── NAV ── */
     const nav = document.getElementById('nav');
     const hero = document.querySelector('.hero');
@@ -1429,8 +1280,9 @@
     /* ── CURSOR ── */
     const cur = document.getElementById('cursor');
     const ring = document.getElementById('cursor-ring');
+    const touch = 'ontouchstart' in window;
     let mx = 0, my = 0, rx = 0, ry = 0;
-    if (!('ontouchstart' in window)) {
+    if (!touch) {
       document.addEventListener('mousemove', e => {
         mx = e.clientX; my = e.clientY;
         cur.style.left = mx + 'px'; cur.style.top = my + 'px';
@@ -1440,283 +1292,266 @@
         ring.style.left = rx + 'px'; ring.style.top = ry + 'px';
         requestAnimationFrame(loop);
       })();
-      document.querySelectorAll('a, button, .pcard, .mcard').forEach(el => {
-        el.addEventListener('mouseenter', () => ring.classList.add('big'));
-        el.addEventListener('mouseleave', () => ring.classList.remove('big'));
-      });
     } else {
       cur.style.display = 'none'; ring.style.display = 'none';
     }
-
-    /* ── TICKER ── */
-    const phrases = ['GET FIT','STRONGER','MOTIVATED','ONLINE & IN PERSON','CERTIFIED PT',
-                     'TAILORED PLANS','NUTRITION GUIDANCE','BUILD MUSCLE','BURN FAT','JOIN JOE HARDY'];
-    const track = document.getElementById('ticker-track');
-    const doubled = [...phrases, ...phrases];
-    track.innerHTML = doubled.map(p =>
-      `<span class="ticker-item">${p}<span class="ticker-sep"></span></span>`
-    ).join('');
 
     /* ── FADE UP ON SCROLL ── */
     const io = new IntersectionObserver(entries => {
       entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); io.unobserve(e.target); } });
     }, { threshold: 0.08, rootMargin: '0px 0px -40px 0px' });
-    document.querySelectorAll('.fade-up').forEach(el => io.observe(el));
 
-    /* ── CARD TILT ── */
-    document.querySelectorAll('.pcard, .mcard').forEach(card => {
-      card.addEventListener('mousemove', e => {
-        const r = card.getBoundingClientRect();
-        const cx = r.width / 2, cy = r.height / 2;
-        const dx = e.clientX - r.left - cx, dy = e.clientY - r.top - cy;
-        card.style.transform = `perspective(900px) rotateX(${-dy/cy*5}deg) rotateY(${dx/cx*5}deg) translateY(-3px)`;
+    /* Wires up fade-in, cursor ring and card tilt for everything inside root. Safe to call
+       again on freshly rendered markup: each element is only wired once. */
+    function enhance(root) {
+      root.querySelectorAll('.fade-up:not([data-fx])').forEach(el => { el.dataset.fx = 1; io.observe(el); });
+      if (touch) return;
+      root.querySelectorAll('a:not([data-cur]), button:not([data-cur]), .pcard:not([data-cur]), .mcard:not([data-cur])').forEach(el => {
+        el.dataset.cur = 1;
+        el.addEventListener('mouseenter', () => ring.classList.add('big'));
+        el.addEventListener('mouseleave', () => ring.classList.remove('big'));
       });
-      card.addEventListener('mouseleave', () => {
-        card.style.transition = 'transform 0.45s cubic-bezier(0.16,1,0.3,1), border-color 0.15s, box-shadow 0.15s';
-        card.style.transform = '';
-        setTimeout(() => card.style.transition = '', 450);
-      });
-    });
-
-    /* ── PRICING TABS ── */
-    document.querySelectorAll('.tab').forEach(btn => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('.tab').forEach(b => { b.classList.remove('on'); b.setAttribute('aria-selected', false); });
-        document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('on'));
-        btn.classList.add('on'); btn.setAttribute('aria-selected', true);
-        document.getElementById(btn.getAttribute('aria-controls')).classList.add('on');
-      });
-    });
-
-    /* ── DATA ── */
-    const fallback = {
-      ip_1to1: { ps: '£80',  s5: '£250', s10: '£400' },
-      ip_cp:   { ps: '£150', s5: '£400', s10: '£600' },
-      ol_1to1: { ps: '£50',  s5: '£200', s10: '£300' },
-      ol_cp:   { ps: '£80',  s5: '£300', s10: '£500' },
-    };
-
-    function fill(id, val) {
-      const el = document.getElementById(id); if (!el) return;
-      const parts = String(val).split('/');
-      el.innerHTML = parts.length > 1
-        ? parts[0] + '<small>/' + parts[1] + '</small>'
-        : val;
-    }
-
-    /* Points a "Book Now" button at a real Stripe Payment Link once Stripe checkout is
-       enabled and that specific tier has a link configured; otherwise leaves the
-       existing mailto fallback untouched. */
-    function bookLink(id, url, stripeEnabled) {
-      if (!stripeEnabled || !url) return;
-      const el = document.getElementById(id); if (!el) return;
-      el.setAttribute('href', url);
-      el.setAttribute('target', '_blank');
-      el.setAttribute('rel', 'noopener noreferrer');
-    }
-
-    async function loadPricing() {
-      let stripeEnabled = false;
-      try {
-        const r = await fetch('/_data/payments.json');
-        if (r.ok) stripeEnabled = !!(await r.json()).stripe_enabled;
-      } catch {}
-
-      const map = [
-        ['/_data/pricing_in_person_1to1.json',   d => {
-          fill('ip-1to1-ps', d.per_session); fill('ip-1to1-5s', d.five_sessions); fill('ip-1to1-10s', d.ten_sessions);
-          const s = d.stripe || {};
-          bookLink('book-ip-1to1-ps', s.per_session, stripeEnabled); bookLink('book-ip-1to1-5s', s.five_sessions, stripeEnabled); bookLink('book-ip-1to1-10s', s.ten_sessions, stripeEnabled);
-        }, () => { fill('ip-1to1-ps', fallback.ip_1to1.ps); fill('ip-1to1-5s', fallback.ip_1to1.s5); fill('ip-1to1-10s', fallback.ip_1to1.s10); }],
-        ['/_data/pricing_in_person_couple.json', d => {
-          fill('ip-cp-ps', d.per_session); fill('ip-cp-5s', d.five_sessions); fill('ip-cp-10s', d.ten_sessions);
-          const s = d.stripe || {};
-          bookLink('book-ip-cp-ps', s.per_session, stripeEnabled); bookLink('book-ip-cp-5s', s.five_sessions, stripeEnabled); bookLink('book-ip-cp-10s', s.ten_sessions, stripeEnabled);
-        }, () => { fill('ip-cp-ps', fallback.ip_cp.ps); fill('ip-cp-5s', fallback.ip_cp.s5); fill('ip-cp-10s', fallback.ip_cp.s10); }],
-        ['/_data/pricing_online_1to1.json',      d => {
-          fill('ol-1to1-ps', d.per_session); fill('ol-1to1-5s', d.five_sessions); fill('ol-1to1-10s', d.ten_sessions);
-          const s = d.stripe || {};
-          bookLink('book-ol-1to1-ps', s.per_session, stripeEnabled); bookLink('book-ol-1to1-5s', s.five_sessions, stripeEnabled); bookLink('book-ol-1to1-10s', s.ten_sessions, stripeEnabled);
-        }, () => { fill('ol-1to1-ps', fallback.ol_1to1.ps); fill('ol-1to1-5s', fallback.ol_1to1.s5); fill('ol-1to1-10s', fallback.ol_1to1.s10); }],
-        ['/_data/pricing_online_couple.json',    d => {
-          fill('ol-cp-ps', d.per_session); fill('ol-cp-5s', d.five_sessions); fill('ol-cp-10s', d.ten_sessions);
-          const s = d.stripe || {};
-          bookLink('book-ol-cp-ps', s.per_session, stripeEnabled); bookLink('book-ol-cp-5s', s.five_sessions, stripeEnabled); bookLink('book-ol-cp-10s', s.ten_sessions, stripeEnabled);
-        }, () => { fill('ol-cp-ps', fallback.ol_cp.ps); fill('ol-cp-5s', fallback.ol_cp.s5); fill('ol-cp-10s', fallback.ol_cp.s10); }],
-      ];
-      await Promise.all(map.map(async ([url, apply, applyFallback]) => {
-        try { const r = await fetch(url); if (!r.ok) throw 0; apply(await r.json()); }
-        catch { applyFallback(); }
-      }));
-    }
-
-    /* ── MERCH ── */
-    const merchDefault = [
-      { name: 'T-Shirt',   price: '' },
-      { name: 'Shorts',    price: '' },
-      { name: 'Tracksuit', price: '' },
-      { name: 'Cap',       price: '' },
-      { name: 'Socks',     price: '' },
-    ];
-
-    function escapeHtml(s) {
-      return String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
-    }
-
-    function renderMerch(items, shop, email) {
-      const grid = document.getElementById('merch-grid');
-      const shopLive = !!(shop && shop.enabled && shop.shopify_domain && shop.shopify_storefront_token);
-      const orderEmail = email || 'naxyjoe999@gmail.com';
-      grid.innerHTML = items.map((item, i) => {
-        const enc = encodeURIComponent(item.name);
-        const safeName = escapeHtml(item.name);
-        const priceHtml = item.price
-          ? `<div class="mcard-price">${escapeHtml(item.price)}</div>`
-          : `<div class="mcard-price" style="color:var(--muted);font-weight:400">Price on request</div>`;
-        /* REPLACE: once item.image is set via the CMS this renders the real product photo instead of the placeholder */
-        const imgHtml = item.image
-          ? `<img src="${escapeHtml(item.image)}" alt="${safeName} — Joe Hardy Fitness" width="300" height="300" loading="lazy">`
-          : `<div class="mcard-placeholder" aria-hidden="true"><span>${safeName}</span><small style="font-family:'Inter',sans-serif;font-size:10px;letter-spacing:0.1em;text-transform:uppercase;opacity:0.7">Photo coming soon</small></div>`;
-        const ctaHtml = (shopLive && item.shopify_product_id)
-          ? `<div class="mcard-buybutton" id="buybutton-${i}"></div>`
-          : `<a href="mailto:${orderEmail}?subject=Merch%20Enquiry%20%E2%80%93%20${enc}" class="btn-order">Order Now</a>`;
-        return `<div class="mcard fade-up">
-          <div class="mcard-img">
-            ${imgHtml}
-            <div class="mcard-overlay"></div>
-          </div>
-          <div class="mcard-body">
-            <div class="mcard-name">${safeName}</div>
-            ${priceHtml}
-            ${ctaHtml}
-          </div>
-        </div>`;
-      }).join('');
-      grid.querySelectorAll('.fade-up').forEach(el => io.observe(el));
-      /* re-attach tilt to new cards */
-      grid.querySelectorAll('.mcard').forEach(card => {
+      root.querySelectorAll('.pcard:not([data-tilt]), .mcard:not([data-tilt])').forEach(card => {
+        card.dataset.tilt = 1;
+        const amt = card.classList.contains('mcard') ? 4 : 5;
         card.addEventListener('mousemove', e => {
           const r = card.getBoundingClientRect();
-          const cx = r.width/2, cy = r.height/2;
-          card.style.transform = `perspective(900px) rotateX(${-(e.clientY-r.top-cy)/cy*4}deg) rotateY(${(e.clientX-r.left-cx)/cx*4}deg) translateY(-3px)`;
+          const cx = r.width / 2, cy = r.height / 2;
+          const dx = e.clientX - r.left - cx, dy = e.clientY - r.top - cy;
+          card.style.transform = `perspective(900px) rotateX(${-dy/cy*amt}deg) rotateY(${dx/cx*amt}deg) translateY(-3px)`;
         });
         card.addEventListener('mouseleave', () => {
-          card.style.transition = 'transform 0.45s cubic-bezier(0.16,1,0.3,1)';
+          card.style.transition = 'transform 0.45s cubic-bezier(0.16,1,0.3,1), border-color 0.15s, box-shadow 0.15s';
           card.style.transform = '';
           setTimeout(() => card.style.transition = '', 450);
         });
-        if (!('ontouchstart' in window)) {
-          card.addEventListener('mouseenter', () => ring.classList.add('big'));
-          card.addEventListener('mouseleave', () => ring.classList.remove('big'));
-        }
       });
     }
+    enhance(document);
 
-    /* ── SHOPIFY BUY BUTTON (only loaded once shop.json has enabled:true + a domain/token) ── */
-    let shopifySdkPromise = null;
-    function loadShopifySdk() {
-      if (window.ShopifyBuy) return Promise.resolve(window.ShopifyBuy);
-      if (shopifySdkPromise) return shopifySdkPromise;
-      shopifySdkPromise = new Promise((resolve, reject) => {
-        const script = document.createElement('script');
-        script.src = 'https://sdks.shopifycdn.com/buy-button/latest/buy-button-storefront.min.js';
-        script.async = true;
-        script.onload = () => resolve(window.ShopifyBuy);
-        script.onerror = reject;
-        document.head.appendChild(script);
-      });
-      return shopifySdkPromise;
+    /* ── HELPERS ── */
+    function esc(s) {
+      return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+    }
+    function setText(id, text) {
+      const el = document.getElementById(id);
+      if (el && text) el.textContent = text;
+    }
+    function money(n) {
+      return '£' + (Number.isInteger(n) ? n : n.toFixed(2));
+    }
+    const PER = { week: 'wk', month: 'mo', year: 'yr' };
+
+    let site = null;          // content from /api/content
+    let checkoutOn = false;   // Stripe connected + payments switched on in the admin
+
+    function mailto(subject) {
+      const email = (site && site.contact.email) || 'naxyjoe999@gmail.com';
+      return 'mailto:' + email + '?subject=' + encodeURIComponent(subject);
     }
 
-    async function mountShopifyBuyButtons(items, shop) {
-      const targets = items
-        .map((item, i) => ({ item, i }))
-        .filter(({ item }) => item.shopify_product_id);
-      if (!targets.length) return;
+    /* ── TICKER ── */
+    function renderTicker(phrases) {
+      const track = document.getElementById('ticker-track');
+      track.innerHTML = [...phrases, ...phrases].map(p =>
+        `<span class="ticker-item">${esc(p)}<span class="ticker-sep"></span></span>`
+      ).join('');
+    }
+    renderTicker(['GET FIT','STRONGER','MOTIVATED','ONLINE & IN PERSON','CERTIFIED PT',
+                  'TAILORED PLANS','NUTRITION GUIDANCE','BUILD MUSCLE','BURN FAT','JOIN JOE HARDY']);
+
+    /* ── TEXT, PHOTOS, CONTACT ── */
+    function renderGeneral(c) {
+      setText('hero-chip', c.hero.chip);
+      setText('hero-tagline', c.hero.tagline);
+      setText('footer-tagline', c.hero.tagline);
+      if (c.ticker.length) renderTicker(c.ticker);
+
+      const aboutImg = document.getElementById('about-photo');
+      if (c.about.photo && aboutImg.getAttribute('src') !== c.about.photo) aboutImg.src = c.about.photo;
+      setText('about-bio', c.about.bio);
+      if (c.about.highlights.length) {
+        document.getElementById('about-highlights').innerHTML = c.about.highlights.map(h =>
+          `<div class="chip"><span class="chip-tick" aria-hidden="true">✓</span> ${esc(h)}</div>`).join('');
+      }
+
+      const gallery = document.getElementById('gallery');
+      gallery.hidden = !c.gallery.length;
+      const current = [...gallery.querySelectorAll('img')].map(i => i.getAttribute('src')).join('|');
+      if (current !== c.gallery.map(g => g.src).join('|')) {
+        gallery.innerHTML = c.gallery.map(g => `<div class="photo-strip-item">
+            <img src="${esc(g.src)}" alt="${esc(g.alt || 'Joe Hardy training')}" loading="lazy">
+            <div class="photo-strip-overlay"></div>
+          </div>`).join('');
+      }
+
+      const ct = c.contact;
+      if (ct.email) {
+        document.querySelectorAll('a[href^="mailto:"]').forEach(a => {
+          const href = a.getAttribute('href');
+          a.setAttribute('href', 'mailto:' + ct.email + (href.includes('?') ? href.slice(href.indexOf('?')) : ''));
+        });
+      }
+      if (ct.phone) {
+        const digits = ct.phone.replace(/[^\d]/g, '');
+        document.querySelectorAll('a[href^="https://wa.me/"]').forEach(a => a.setAttribute('href', 'https://wa.me/' + digits));
+      }
+      const socials = { Instagram: ct.instagram, TikTok: ct.tiktok, YouTube: ct.youtube };
+      document.querySelectorAll('.slink').forEach(a => {
+        const name = Object.keys(socials).find(n => (a.getAttribute('aria-label') || '').includes(n));
+        const url = name && socials[name];
+        a.hidden = !url;
+        if (url) { a.href = url; a.target = '_blank'; a.rel = 'noopener noreferrer'; }
+      });
+      setText('referral-text', ct.referral);
+    }
+
+    /* ── PRICING ── */
+    function renderPricing(p) {
+      setText('pricing-h', p.title);
+      setText('pricing-sub', p.subtitle);
+      const root = document.getElementById('pricing-root');
+      const cats = p.categories.filter(c => c.packages.length);
+      if (!cats.length) {
+        root.innerHTML = `<p class="pricing-empty">Get in touch for current packages and prices.</p>`;
+        return;
+      }
+      const tabs = cats.length > 1 ? `<div class="tabs fade-up" role="tablist" aria-label="Training type">
+          ${cats.map((c, i) => `<button class="tab${i ? '' : ' on'}" id="t-${esc(c.id)}" role="tab" aria-selected="${!i}" aria-controls="p-${esc(c.id)}">${esc(c.name)}</button>`).join('')}
+        </div>` : '';
+      root.innerHTML = tabs + cats.map((c, ci) => `
+        <div class="tab-panel${ci ? '' : ' on'}" id="p-${esc(c.id)}" role="tabpanel"${tabs ? ` aria-labelledby="t-${esc(c.id)}"` : ''}>
+          ${c.packages.map(pkg => `
+          <div class="pkg fade-up">
+            <div class="pkg-label">${esc(pkg.name)}</div>
+            ${pkg.description ? `<p class="pkg-desc">${esc(pkg.description)}</p>` : ''}
+            ${pkg.tags.length ? `<div class="pkg-tags">${pkg.tags.map(t => `<span class="pkg-tag">${esc(t)}</span>`).join('')}</div>` : ''}
+            <div class="cards">
+              ${pkg.options.map((o, oi) => {
+                const subject = `${c.name} ${pkg.name} – ${o.label} Enquiry`;
+                const priceHtml = o.price == null ? 'Ask'
+                  : money(o.price) + (o.billing !== 'once' ? `<small>/${PER[o.billing]}</small>` : '');
+                const btn = !o.available
+                  ? `<span class="btn-book is-off">Sold Out</span>`
+                  : `<a href="${esc(mailto(subject))}" class="btn-book"${checkoutOn && o.price ? ` data-buy='${esc(JSON.stringify({ type: 'package', category: c.id, package: pkg.id, option: o.id }))}'` : ''}>Book Now</a>`;
+                return `<div class="pcard${o.badge ? ' hot' : ''}${o.available ? '' : ' off'} fade-up" style="transition-delay:${(oi * 0.06).toFixed(2)}s">
+                  ${o.badge ? `<div class="badge-hot">${esc(o.badge)}</div>` : ''}
+                  <div class="plabel">${esc(o.label)}</div>
+                  <div class="pprice">${priceHtml}</div>
+                  ${btn}
+                </div>`;
+              }).join('')}
+            </div>
+          </div>`).join('')}
+        </div>`).join('');
+      root.removeAttribute('aria-busy');
+
+      root.querySelectorAll('.tab').forEach(btn => btn.addEventListener('click', () => {
+        root.querySelectorAll('.tab').forEach(b => { b.classList.remove('on'); b.setAttribute('aria-selected', false); });
+        root.querySelectorAll('.tab-panel').forEach(pn => pn.classList.remove('on'));
+        btn.classList.add('on'); btn.setAttribute('aria-selected', true);
+        document.getElementById(btn.getAttribute('aria-controls')).classList.add('on');
+      }));
+      enhance(root);
+    }
+
+    /* ── SHOP ── */
+    function renderShop(shop) {
+      setText('merch-h', shop.title);
+      setText('merch-sub', shop.subtitle);
+      const note = document.getElementById('merch-note');
+      note.hidden = !shop.note;
+      note.textContent = shop.note;
+      const grid = document.getElementById('merch-grid');
+      grid.innerHTML = shop.items.map(item => {
+        const name = esc(item.name);
+        const img = item.image
+          ? `<img src="${esc(item.image)}" alt="${name} — Joe Hardy Fitness" width="300" height="300" loading="lazy">`
+          : `<div class="mcard-placeholder" aria-hidden="true"><span>${name}</span><small style="font-family:'Inter',sans-serif;font-size:10px;letter-spacing:0.1em;text-transform:uppercase;opacity:0.7">Photo coming soon</small></div>`;
+        const price = item.price != null
+          ? `<div class="mcard-price">${money(item.price)}</div>`
+          : `<div class="mcard-price" style="color:var(--muted);font-weight:400">Price on request</div>`;
+        const sizes = item.sizes.length ? `<div class="mcard-sizes">${item.sizes.map(esc).join(' · ')}</div>` : '';
+        const cta = !item.available
+          ? `<span class="btn-order is-off">Sold Out</span>`
+          : `<a href="${esc(mailto('Merch Enquiry – ' + item.name))}" class="btn-order"${checkoutOn && item.price ? ` data-buy='${esc(JSON.stringify({ type: 'shop', item: item.id }))}'` : ''}>${checkoutOn && item.price ? 'Buy Now' : 'Order Now'}</a>`;
+        return `<div class="mcard fade-up${item.available ? '' : ' off'}">
+          <div class="mcard-img">${img}<div class="mcard-overlay"></div></div>
+          <div class="mcard-body">
+            <div class="mcard-name">${name}</div>
+            ${item.description ? `<div class="mcard-desc">${esc(item.description)}</div>` : ''}
+            ${price}${sizes}${cta}
+          </div>
+        </div>`;
+      }).join('');
+      enhance(grid);
+    }
+
+    /* ── CHECKOUT ──
+       Buttons with data-buy go to Stripe Checkout; the server looks up the real price.
+       If anything fails the button falls back to its mailto link. */
+    document.addEventListener('click', async e => {
+      const btn = e.target.closest('[data-buy]');
+      if (!btn) return;
+      e.preventDefault();
+      if (btn.classList.contains('is-busy')) return;
+      const label = btn.textContent;
+      btn.classList.add('is-busy');
+      btn.textContent = 'Loading…';
       try {
-        const ShopifyBuy = await loadShopifySdk();
-        const client = ShopifyBuy.buildClient({
-          domain: shop.shopify_domain,
-          storefrontAccessToken: shop.shopify_storefront_token,
+        const r = await fetch('/api/checkout', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: btn.dataset.buy,
         });
-        const ui = await ShopifyBuy.UI.onReady(client);
-        targets.forEach(({ item, i }) => {
-          const node = document.getElementById('buybutton-' + i);
-          if (!node) return;
-          ui.createComponent('product', {
-            id: item.shopify_product_id,
-            node,
-            moneyFormat: '%C2%A3%7B%7Bamount%7D%7D',
-            options: {
-              product: {
-                buttonDestination: 'checkout',
-                contents: { img: false, title: false, price: false, options: false, button: true },
-                text: { button: 'Order Now' },
-                styles: {
-                  button: {
-                    'font-family': 'Inter, sans-serif',
-                    'font-size': '10px',
-                    'font-weight': '700',
-                    'letter-spacing': '0.14em',
-                    'text-transform': 'uppercase',
-                    color: '#F5C518',
-                    'background-color': 'rgba(245,197,24,0.07)',
-                    border: '1px solid rgba(245,197,24,0.22)',
-                    'border-radius': '4px',
-                    'padding-top': '10px',
-                    'padding-bottom': '10px',
-                    ':hover': { 'background-color': 'rgba(245,197,24,0.15)', 'border-color': '#F5C518' },
-                    ':focus': { 'background-color': 'rgba(245,197,24,0.15)' },
-                  },
-                  wrapper: { 'margin-bottom': '0' },
-                },
-              },
-              modalProduct: {
-                contents: { img: false, imgWithCarousel: true, button: false, buttonWithQuantity: true },
-                styles: {
-                  button: {
-                    'background-color': '#F5C518',
-                    ':hover': { 'background-color': '#C49A10' },
-                    ':focus': { 'background-color': '#C49A10' },
-                    'border-radius': '4px',
-                  },
-                },
-              },
-            },
-          });
-        });
+        const d = await r.json();
+        if (!r.ok || !d.url) throw new Error(d.error || 'Checkout failed');
+        location.href = d.url;
       } catch (err) {
-        /* Shopify SDK failed to load (offline, blocked, bad credentials) — the mailto fallback CTA was never removed for unconfigured items, but configured ones will just show an empty slot. Log for debugging. */
-        console.error('Shopify Buy Button failed to mount', err);
+        toast((err.message || 'Checkout is unavailable right now') + ' — opening email instead.');
+        setTimeout(() => { location.href = btn.getAttribute('href'); }, 1800);
+      } finally {
+        setTimeout(() => { btn.classList.remove('is-busy'); btn.textContent = label; }, 2500);
       }
+    });
+
+    function toast(msg) {
+      const t = document.createElement('div');
+      t.className = 'toast';
+      t.setAttribute('role', 'status');
+      t.textContent = msg;
+      document.body.appendChild(t);
+      requestAnimationFrame(() => t.classList.add('show'));
+      setTimeout(() => { t.classList.remove('show'); setTimeout(() => t.remove(), 400); }, 6000);
     }
 
-    async function loadMerch() {
-      const slugs = ['t-shirt', 'shorts', 'tracksuit', 'cap', 'socks'];
-      try {
-        const [results, shop, settings] = await Promise.all([
-          Promise.all(
-            slugs.map((s, i) =>
-              fetch('/_data/merch/' + s + '.json')
-                .then(r => r.ok ? r.json() : null)
-                .catch(() => null)
-            )
-          ),
-          fetch('/_data/shop.json').then(r => r.ok ? r.json() : null).catch(() => null),
-          fetch('/_data/settings.json').then(r => r.ok ? r.json() : null).catch(() => null),
-        ]);
-        const items = results.map((d, i) => ({
-          name:  (d && d.name)  || merchDefault[i].name,
-          price: (d && d.price) || '',
-          image: (d && d.image) || null,
-          shopify_product_id: (d && d.shopify_product_id) || null,
-        }));
-        renderMerch(items, shop, settings && settings.email);
-        if (shop && shop.enabled) mountShopifyBuyButtons(items, shop);
-      } catch {
-        renderMerch(merchDefault);
-      }
+    const checkoutState = new URLSearchParams(location.search).get('checkout');
+    if (checkoutState) {
+      history.replaceState(null, '', location.pathname + location.hash);
+      toast(checkoutState === 'success'
+        ? 'Payment received — thank you! Joe will be in touch shortly to get you started.'
+        : 'Checkout cancelled. No payment was taken.');
     }
+
+    /* ── LOAD CONTENT ── */
+    async function loadContent() {
+      for (const url of ['/api/content', '/_data/content.json']) {
+        try {
+          const r = await fetch(url, { cache: 'no-cache' });
+          if (r.ok) return await r.json();
+        } catch {}
+      }
+      return null;
+    }
+
+    loadContent().then(c => {
+      if (!c) return;
+      site = c;
+      checkoutOn = !!c.checkout;
+      renderGeneral(c);
+      renderPricing(c.pricing);
+      renderShop(c.shop);
+    });
 
     /* ── HERO VIDEO ── */
     const heroVid = document.getElementById('hero-video');
@@ -1732,11 +1567,6 @@
         heroVid.play().catch(() => {});
       }
     }
-
-    /* ── INIT ── */
-    loadSettings();
-    loadPricing();
-    loadMerch();
   </script>
 </body>
 </html>

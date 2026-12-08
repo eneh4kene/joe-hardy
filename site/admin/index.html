@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#0A0A0A">
+  <title>Joe Hardy Fitness — Admin</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%230A0A0A'/%3E%3Ctext x='50' y='68' font-family='Georgia,serif' font-size='60' font-weight='bold' fill='%23F5C518' text-anchor='middle'%3EJ%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    [hidden] { display: none !important; }
+    :root {
+      --bg: #0A0A0A; --surface: #121212; --card: #1A1A1A; --line: #2A2A2A;
+      --gold: #F5C518; --gold-dim: #C49A10; --text: #F2F2F2; --muted: #9A9A9A;
+      --danger: #FF6B5E; --ok: #4ADE80; --radius: 10px;
+    }
+    body {
+      background: var(--bg); color: var(--text);
+      font: 15px/1.5 'Inter', system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      padding-bottom: calc(90px + env(safe-area-inset-bottom));
+    }
+    button, input, select, textarea { font: inherit; color: inherit; }
+    a { color: var(--gold); }
+    h1, h2, h3 { font-family: 'Bebas Neue', sans-serif; font-weight: 400; letter-spacing: 0.04em; }
+
+    /* ── LOGIN ── */
+    .login {
+      min-height: 100vh; display: grid; place-items: center; padding: 24px;
+    }
+    .login-box {
+      width: 100%; max-width: 360px; background: var(--surface);
+      border: 1px solid var(--line); border-radius: 14px; padding: 32px 26px;
+    }
+    .login h1 { font-size: 34px; line-height: 1; margin-bottom: 4px; }
+    .login h1 span { color: var(--gold); }
+    .login p { color: var(--muted); font-size: 14px; margin-bottom: 22px; }
+
+    /* ── TOP BAR ── */
+    .top {
+      position: sticky; top: 0; z-index: 20;
+      background: rgba(10,10,10,0.92); backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--line);
+    }
+    .top-row {
+      max-width: 900px; margin: 0 auto; padding: 12px 16px;
+      display: flex; align-items: center; gap: 12px;
+    }
+    .brand { font-family: 'Bebas Neue', sans-serif; font-size: 22px; letter-spacing: 0.05em; white-space: nowrap; }
+    .brand span { color: var(--gold); }
+    .top-row .spacer { flex: 1; }
+    .top-link { font-size: 13px; text-decoration: none; white-space: nowrap; }
+    .top-link.muted { color: var(--muted); background: none; border: 0; cursor: pointer; }
+    .tabs {
+      max-width: 900px; margin: 0 auto; padding: 0 12px;
+      display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none;
+    }
+    .tabs::-webkit-scrollbar { display: none; }
+    .tab {
+      flex: none; padding: 10px 14px; border: 0; background: none; cursor: pointer;
+      color: var(--muted); font-weight: 600; font-size: 14px;
+      border-bottom: 2px solid transparent;
+    }
+    .tab.on { color: var(--gold); border-bottom-color: var(--gold); }
+
+    /* ── LAYOUT ── */
+    main { max-width: 900px; margin: 0 auto; padding: 20px 16px; }
+    .intro { color: var(--muted); font-size: 14px; margin-bottom: 18px; }
+    .card {
+      background: var(--surface); border: 1px solid var(--line);
+      border-radius: var(--radius); padding: 18px; margin-bottom: 16px;
+    }
+    .card > h2 { font-size: 24px; margin-bottom: 12px; }
+    .card-head { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+    .card-head .grow { flex: 1; min-width: 0; }
+    .sub {
+      background: var(--card); border: 1px solid var(--line);
+      border-radius: 8px; margin-bottom: 12px;
+    }
+    .sub > summary {
+      list-style: none; cursor: pointer; padding: 14px;
+      display: flex; align-items: center; gap: 10px; font-weight: 600;
+    }
+    .sub > summary::-webkit-details-marker { display: none; }
+    .sub > summary::before { content: '▸'; color: var(--gold); transition: transform .15s; }
+    .sub[open] > summary::before { transform: rotate(90deg); }
+    .sub > summary .grow { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .sub > summary .meta { color: var(--muted); font-weight: 400; font-size: 13px; white-space: nowrap; }
+    .sub-body { padding: 0 14px 14px; }
+
+    /* ── FIELDS ── */
+    .field { display: block; margin-bottom: 14px; }
+    .field > span { display: block; font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+    .field small { display: block; color: var(--muted); font-size: 12px; margin-top: 5px; }
+    input[type=text], input[type=email], input[type=url], input[type=tel], input[type=number], input[type=password], select, textarea {
+      width: 100%; padding: 11px 12px; min-height: 44px;
+      background: var(--bg); border: 1px solid var(--line); border-radius: 8px;
+      outline: none; transition: border-color .15s;
+    }
+    textarea { min-height: 90px; resize: vertical; }
+    input:focus, select:focus, textarea:focus { border-color: var(--gold); }
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; }
+    .money { position: relative; }
+    .money::before { content: '£'; position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--muted); pointer-events: none; }
+    .money input { padding-left: 26px; }
+
+    /* option rows inside a package */
+    .opt {
+      border: 1px solid var(--line); border-radius: 8px; padding: 12px; margin-bottom: 10px; background: var(--bg);
+    }
+    .opt-grid { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 10px; }
+    .opt-grid .field { margin-bottom: 10px; }
+    .opt-foot { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .opt-foot .field { margin: 0; flex: 1; min-width: 160px; }
+    @media (max-width: 560px) {
+      .grid2 { grid-template-columns: 1fr; }
+      .opt-grid { grid-template-columns: 1fr 1fr; }
+      .opt-grid .field:first-child { grid-column: 1 / -1; }
+    }
+
+    /* ── TOGGLE ── */
+    .toggle { display: inline-flex; align-items: center; gap: 10px; cursor: pointer; user-select: none; font-size: 14px; }
+    .toggle input { position: absolute; opacity: 0; pointer-events: none; }
+    .toggle .sw { width: 44px; height: 26px; border-radius: 13px; background: #333; position: relative; transition: background .15s; flex: none; }
+    .toggle .sw::after { content: ''; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; transition: transform .15s; }
+    .toggle input:checked + .sw { background: var(--gold); }
+    .toggle input:checked + .sw::after { transform: translateX(18px); }
+    .toggle input:focus-visible + .sw { outline: 2px solid var(--gold); outline-offset: 2px; }
+
+    /* ── BUTTONS ── */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      min-height: 44px; padding: 10px 18px; border-radius: 8px; cursor: pointer;
+      border: 1px solid var(--line); background: var(--card); font-weight: 600; font-size: 14px;
+      text-decoration: none; color: var(--text);
+    }
+    .btn:hover { border-color: #444; }
+    .btn.gold { background: var(--gold); color: #000; border-color: var(--gold); }
+    .btn.gold:hover { background: #ffd43b; }
+    .btn.add { width: 100%; border-style: dashed; color: var(--gold); background: none; }
+    .btn.danger { color: var(--danger); }
+    .btn:disabled { opacity: .5; cursor: default; }
+    .btn.full { width: 100%; }
+    .icons { display: flex; gap: 4px; flex: none; }
+    .ib {
+      width: 36px; height: 36px; display: grid; place-items: center; border-radius: 8px; cursor: pointer;
+      background: none; border: 1px solid var(--line); color: var(--muted); font-size: 15px;
+    }
+    .ib:hover { color: var(--text); border-color: #444; }
+    .ib.del:hover { color: var(--danger); border-color: var(--danger); }
+    .ib:disabled { opacity: .3; cursor: default; }
+
+    /* ── PHOTOS ── */
+    .photo { display: flex; gap: 14px; align-items: center; margin-bottom: 14px; }
+    .thumb {
+      width: 88px; height: 88px; border-radius: 8px; flex: none; overflow: hidden;
+      background: var(--bg) center/cover no-repeat; border: 1px solid var(--line);
+      display: grid; place-items: center; color: var(--muted); font-size: 11px; text-align: center;
+    }
+    .thumb.big { width: 120px; height: 150px; }
+    .photo-actions { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
+    .photo-actions .btn { min-height: 38px; padding: 8px 14px; }
+
+    /* ── SAVE BAR ── */
+    .savebar {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
+      background: rgba(18,18,18,0.96); backdrop-filter: blur(10px);
+      border-top: 1px solid var(--line);
+      padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+    }
+    .savebar-row { max-width: 900px; margin: 0 auto; display: flex; align-items: center; gap: 12px; }
+    .status { flex: 1; font-size: 13px; color: var(--muted); display: flex; align-items: center; gap: 8px; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); flex: none; }
+    .dirty .dot { background: var(--gold); }
+    .savebar .btn { min-width: 150px; }
+
+    .msg { padding: 12px 14px; border-radius: 8px; font-size: 14px; margin-bottom: 14px; }
+    .msg.err { background: rgba(255,107,94,.1); border: 1px solid rgba(255,107,94,.4); color: #ffb3ab; }
+    .msg.ok { background: rgba(74,222,128,.08); border: 1px solid rgba(74,222,128,.35); color: #b6f5cc; }
+    .msg.info { background: rgba(245,197,24,.07); border: 1px solid rgba(245,197,24,.3); }
+    ol.steps { padding-left: 20px; margin: 10px 0 16px; color: var(--muted); font-size: 14px; }
+    ol.steps li { margin-bottom: 6px; }
+    ol.steps b { color: var(--text); }
+    .pill { display: inline-block; padding: 2px 9px; border-radius: 99px; font-size: 12px; font-weight: 600; }
+    .pill.ok { background: rgba(74,222,128,.12); color: var(--ok); }
+    .pill.no { background: rgba(255,255,255,.06); color: var(--muted); }
+    .pill.test { background: rgba(245,197,24,.12); color: var(--gold); }
+    .hist { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+    .hist:last-child { border: 0; }
+    .hist .grow { flex: 1; }
+    .empty { color: var(--muted); font-size: 14px; padding: 8px 0 14px; }
+
+    .notice {
+      position: fixed; left: 50%; top: 16px; transform: translate(-50%, -120%); z-index: 50;
+      background: var(--card); border: 1px solid var(--gold); border-radius: 8px;
+      padding: 12px 18px; font-size: 14px; max-width: 92vw; transition: transform .25s;
+      box-shadow: 0 10px 30px rgba(0,0,0,.5);
+    }
+    .notice.show { transform: translate(-50%, 0); }
+    .notice.err { border-color: var(--danger); }
+  </style>
+</head>
+<body>
+
+  <!-- ═══════ LOGIN ═══════ -->
+  <section class="login" id="login" hidden>
+    <form class="login-box" id="login-form">
+      <h1>JOE HARDY <span>ADMIN</span></h1>
+      <p>Edit prices, photos and everything else on the site.</p>
+      <div id="login-err" class="msg err" hidden></div>
+      <label class="field">
+        <span>Password</span>
+        <input type="password" id="pw" autocomplete="current-password" required autofocus>
+      </label>
+      <button class="btn gold full" type="submit" id="login-btn">Log in</button>
+    </form>
+  </section>
+
+  <!-- ═══════ APP ═══════ -->
+  <div id="app" hidden>
+    <header class="top">
+      <div class="top-row">
+        <div class="brand">JOE HARDY <span>ADMIN</span></div>
+        <div class="spacer"></div>
+        <a class="top-link" href="/" target="_blank" rel="noopener">View site ↗</a>
+        <button class="top-link muted" id="logout">Log out</button>
+      </div>
+      <nav class="tabs" id="tabs" aria-label="Sections"></nav>
+    </header>
+    <main id="main"></main>
+    <div class="savebar" id="savebar">
+      <div class="savebar-row">
+        <div class="status" id="status"><span class="dot"></span><span id="status-text">All changes are live</span></div>
+        <button class="btn gold" id="save" disabled>Save &amp; publish</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="notice" id="notice" role="status"></div>
+
+<script>
+/* ════════════════════════════════════════════════════════════════════
+   State
+   ════════════════════════════════════════════════════════════════════ */
+const TOKEN_KEY = 'jhf-admin-token';
+let token = localStorage.getItem(TOKEN_KEY);
+let C = null;            // the content being edited
+let stripe = null;       // stripe connection status
+let dirty = false;
+let tab = location.hash.slice(1) || 'prices';
+
+const TABS = [
+  ['prices', 'Prices'],
+  ['shop', 'Shop'],
+  ['photos', 'Photos'],
+  ['text', 'Text'],
+  ['contact', 'Contact'],
+  ['payments', 'Payments'],
+  ['history', 'History'],
+];
+const BILLING = [['once', 'One-off'], ['week', 'Every week'], ['month', 'Every month'], ['year', 'Every year']];
+
+/* ════════════════════════════════════════════════════════════════════
+   API
+   ════════════════════════════════════════════════════════════════════ */
+async function api(path, opts = {}) {
+  const headers = { ...(opts.headers || {}) };
+  if (token) headers.authorization = 'Bearer ' + token;
+  if (opts.json !== undefined) {
+    headers['content-type'] = 'application/json';
+    opts.body = JSON.stringify(opts.json);
+  }
+  const r = await fetch('/api/admin/' + path, { method: opts.method || 'GET', headers, body: opts.body });
+  let data = {};
+  try { data = await r.json(); } catch {}
+  if (r.status === 401 && path !== 'login') { logout(); throw new Error('Please log in again'); }
+  if (!r.ok) throw new Error(data.error || 'Something went wrong (' + r.status + ')');
+  return data;
+}
+
+/* ════════════════════════════════════════════════════════════════════
+   Small DOM helpers
+   ════════════════════════════════════════════════════════════════════ */
+function h(tag, attrs = {}, ...kids) {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (v == null || v === false) continue;
+    if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
+    else if (k === 'class') el.className = v;
+    else if (k === 'style') el.style.cssText = v;
+    else if (k in el && k !== 'list') el[k] = v;
+    else el.setAttribute(k, v === true ? '' : v);
+  }
+  for (const kid of kids.flat()) if (kid != null && kid !== false) el.append(kid.nodeType ? kid : String(kid));
+  return el;
+}
+
+function notice(text, err) {
+  const n = document.getElementById('notice');
+  n.textContent = text;
+  n.className = 'notice show' + (err ? ' err' : '');
+  clearTimeout(notice.t);
+  notice.t = setTimeout(() => n.className = 'notice' + (err ? ' err' : ''), err ? 6000 : 3000);
+}
+
+function markDirty() {
+  dirty = true;
+  document.getElementById('status').classList.add('dirty');
+  document.getElementById('status-text').textContent = 'Unsaved changes';
+  document.getElementById('save').disabled = false;
+}
+
+function markClean(text) {
+  dirty = false;
+  document.getElementById('status').classList.remove('dirty');
+  document.getElementById('status-text').textContent = text || 'All changes are live';
+  document.getElementById('save').disabled = true;
+}
+
+/* A labelled input bound to obj[key]. kind: text | textarea | money | select | lines | csv | email | url | tel */
+function field(label, obj, key, o = {}) {
+  const kind = o.kind || 'text';
+  let input;
+  const set = (v) => { obj[key] = v; markDirty(); o.onChange && o.onChange(v); };
+  if (kind === 'textarea' || kind === 'lines') {
+    input = h('textarea', {
+      value: kind === 'lines' ? (obj[key] || []).join('\n') : (obj[key] || ''),
+      placeholder: o.placeholder || '',
+      rows: o.rows || 3,
+      oninput: (e) => set(kind === 'lines' ? e.target.value.split('\n').map(s => s.trim()).filter(Boolean) : e.target.value),
+    });
+  } else if (kind === 'select') {
+    input = h('select', { onchange: (e) => set(e.target.value) },
+      o.options.map(([v, t]) => h('option', { value: v, selected: obj[key] === v }, t)));
+  } else if (kind === 'money') {
+    input = h('input', {
+      type: 'number', inputMode: 'decimal', min: '0', step: '0.01',
+      value: obj[key] == null ? '' : obj[key],
+      placeholder: o.placeholder || '',
+      oninput: (e) => set(e.target.value === '' ? null : Number(e.target.value)),
+    });
+  } else if (kind === 'csv') {
+    input = h('input', {
+      type: 'text', value: (obj[key] || []).join(', '), placeholder: o.placeholder || '',
+      oninput: (e) => set(e.target.value.split(',').map(s => s.trim()).filter(Boolean)),
+    });
+  } else {
+    input = h('input', {
+      type: kind, value: obj[key] || '', placeholder: o.placeholder || '',
+      oninput: (e) => set(e.target.value),
+    });
+  }
+  return h('label', { class: 'field' },
+    h('span', {}, label),
+    kind === 'money' ? h('div', { class: 'money' }, input) : input,
+    o.hint ? h('small', {}, o.hint) : null);
+}
+
+function toggle(label, obj, key, onChange) {
+  return h('label', { class: 'toggle' },
+    h('input', { type: 'checkbox', checked: !!obj[key], onchange: (e) => { obj[key] = e.target.checked; markDirty(); onChange && onChange(); } }),
+    h('span', { class: 'sw' }),
+    label);
+}
+
+/* Up / down / delete buttons for item i of arr. */
+function moveButtons(arr, i, what, after) {
+  const mv = (d) => (e) => {
+    e.preventDefault(); e.stopPropagation();
+    const [x] = arr.splice(i, 1); arr.splice(i + d, 0, x);
+    markDirty(); after();
+  };
+  return h('div', { class: 'icons' },
+    h('button', { class: 'ib', title: 'Move up', 'aria-label': 'Move ' + what + ' up', disabled: i === 0, onclick: mv(-1) }, '↑'),
+    h('button', { class: 'ib', title: 'Move down', 'aria-label': 'Move ' + what + ' down', disabled: i === arr.length - 1, onclick: mv(1) }, '↓'),
+    h('button', {
+      class: 'ib del', title: 'Delete', 'aria-label': 'Delete ' + what,
+      onclick: (e) => {
+        e.preventDefault(); e.stopPropagation();
+        if (!confirm('Delete this ' + what + '?')) return;
+        arr.splice(i, 1); markDirty(); after();
+      },
+    }, '✕'));
+}
+
+const newId = (p) => p + '-' + Math.random().toString(36).slice(2, 7);
+const fmt = (n) => n == null ? 'Ask' : '£' + (Number.isInteger(n) ? n : n.toFixed(2));
+const thumbStyle = (url) => url ? `background-image:url("${url.replace(/"/g, '%22')}")` : '';
+
+/* Keep <details> open/closed state across re-renders. */
+const openState = new Set();
+function details(id, summaryKids, bodyKids, startOpen) {
+  const d = h('details', { class: 'sub', open: openState.has(id) || (startOpen && !openState.has('closed:' + id)) },
+    h('summary', {}, summaryKids), h('div', { class: 'sub-body' }, bodyKids));
+  d.addEventListener('toggle', () => {
+    if (d.open) { openState.add(id); openState.delete('closed:' + id); }
+    else { openState.delete(id); openState.add('closed:' + id); }
+  });
+  return d;
+}
+
+/* ════════════════════════════════════════════════════════════════════
+   Photo upload: shrink on the phone first, then send
+   ════════════════════════════════════════════════════════════════════ */
+async function shrink(file) {
+  if (file.type === 'image/gif') return file;
+  try {
+    const bmp = await createImageBitmap(file);
+    const max = 1800;
+    const scale = Math.min(1, max / Math.max(bmp.width, bmp.height));
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.round(bmp.width * scale);
+    canvas.height = Math.round(bmp.height * scale);
+    canvas.getContext('2d').drawImage(bmp, 0, 0, canvas.width, canvas.height);
+    const keepPng = file.type === 'image/png' && scale === 1 && file.size < 1.5e6;
+    if (keepPng) return file;
+    return await new Promise((res) => canvas.toBlob(res, 'image/jpeg', 0.86));
+  } catch {
+    return file; // browser could not decode it; let the server decide
+  }
+}
+
+function pickPhoto(onDone) {
+  const input = h('input', { type: 'file', accept: 'image/*' });
+  input.onchange = async () => {
+    const file = input.files[0];
+    if (!file) return;
+    notice('Uploading photo…');
+    try {
+      const blob = await shrink(file);
+      const { url } = await api('upload', { method: 'POST', body: blob, headers: { 'content-type': blob.type || 'image/jpeg' } });
+      onDone(url);
+      markDirty();
+      notice('Photo added. Press "Save & publish" to put it live.');
+    } catch (err) {
+      notice(err.message, true);
+    }
+  };
+  input.click();
+}
+
+function photoEditor(obj, key, { big, label = 'photo', allowRemove = true, after }) {
+  const url = obj[key];
+  return h('div', { class: 'photo' },
+    h('div', { class: 'thumb' + (big ? ' big' : ''), style: thumbStyle(url) }, url ? '' : 'No photo'),
+    h('div', { class: 'photo-actions' },
+      h('button', { class: 'btn', onclick: () => pickPhoto((u) => { obj[key] = u; after(); }) }, url ? 'Change ' + label : 'Add ' + label),
+      url && allowRemove ? h('button', { class: 'btn danger', onclick: () => { obj[key] = ''; markDirty(); after(); } }, 'Remove') : null));
+}
+
+/* ════════════════════════════════════════════════════════════════════
+   Sections
+   ════════════════════════════════════════════════════════════════════ */
+const views = {};
+
+views.prices = () => {
+  const cats = C.pricing.categories;
+  const out = [h('p', { class: 'intro' },
+    'Categories become the tabs on the pricing section (e.g. In Person / Online). Each package has its own price options. Leave a price empty to show "Ask".')];
+
+  cats.forEach((cat, ci) => {
+    const pkgs = h('div');
+    cat.packages.forEach((pkg, pi) => {
+      const opts = h('div');
+      pkg.options.forEach((o, oi) => {
+        opts.append(h('div', { class: 'opt' },
+          h('div', { class: 'opt-grid' },
+            field('Option name', o, 'label', { placeholder: 'e.g. 10 Sessions', onChange: refreshSummaries }),
+            field('Price', o, 'price', { kind: 'money', placeholder: 'Ask', onChange: refreshSummaries }),
+            field('Charged', o, 'billing', { kind: 'select', options: BILLING })),
+          h('div', { class: 'opt-foot' },
+            field('Badge (optional)', o, 'badge', { placeholder: 'e.g. Best Value ★' }),
+            toggle('Available', o, 'available'),
+            moveButtons(pkg.options, oi, 'option', render))));
+      });
+
+      const summaryMeta = h('span', { class: 'meta', 'data-summary': '' });
+      const sum = () => pkg.options.map((o) => fmt(o.price)).join(' · ') || 'No options';
+      summaryMeta.textContent = sum();
+      summaryMeta._update = () => (summaryMeta.textContent = sum());
+
+      pkgs.append(details('pkg:' + pkg.id,
+        [h('span', { class: 'grow' }, pkg.name || 'Untitled package'), summaryMeta, moveButtons(cat.packages, pi, 'package', render)],
+        [
+          field('Package name', pkg, 'name', { placeholder: 'e.g. 1:1 Personal Training' }),
+          field('Short description (optional)', pkg, 'description', { kind: 'textarea', rows: 2 }),
+          field('Tags', pkg, 'tags', { kind: 'csv', hint: 'Separate with commas, e.g. Nutrition Guidance, Accountability' }),
+          h('div', { class: 'field' }, h('span', {}, 'Price options')),
+          opts,
+          h('button', {
+            class: 'btn add',
+            onclick: () => { pkg.options.push({ id: newId('opt'), label: '', price: null, billing: 'once', badge: '', available: true }); markDirty(); render(); },
+          }, '+ Add price option'),
+        ]));
+    });
+
+    out.push(h('section', { class: 'card' },
+      h('div', { class: 'card-head' },
+        h('div', { class: 'grow' }, field('Category', cat, 'name', { placeholder: 'e.g. In Person' })),
+        moveButtons(cats, ci, 'category and all its packages', render)),
+      pkgs,
+      h('button', {
+        class: 'btn add',
+        onclick: () => {
+          const id = newId('pkg');
+          cat.packages.push({ id, name: 'New package', description: '', tags: [], options: [{ id: newId('opt'), label: 'Per Session', price: null, billing: 'once', badge: '', available: true }] });
+          openState.add('pkg:' + id); markDirty(); render();
+        },
+      }, '+ Add package to ' + (cat.name || 'this category'))));
+  });
+
+  out.push(h('button', {
+    class: 'btn add', style: 'margin-top:4px',
+    onclick: () => { cats.push({ id: newId('cat'), name: 'New category', packages: [] }); markDirty(); render(); },
+  }, '+ Add category'));
+  return out;
+};
+
+function refreshSummaries() {
+  document.querySelectorAll('[data-summary]').forEach((el) => el._update && el._update());
+}
+
+views.shop = () => {
+  const s = C.shop;
+  const items = h('div');
+  s.items.forEach((it, i) => {
+    items.append(details('item:' + it.id,
+      [h('span', { class: 'grow' }, it.name || 'Untitled item'),
+       h('span', { class: 'meta' }, it.available ? fmt(it.price) : 'Sold out'),
+       moveButtons(s.items, i, 'item', render)],
+      [
+        photoEditor(it, 'image', { label: 'photo', after: render }),
+        h('div', { class: 'grid2' },
+          field('Name', it, 'name'),
+          field('Price', it, 'price', { kind: 'money', placeholder: 'Price on request' })),
+        field('Sizes', it, 'sizes', { kind: 'csv', placeholder: 'S, M, L, XL', hint: 'Leave empty if it is one size. Customers pick a size at checkout.' }),
+        field('Description (optional)', it, 'description', { kind: 'textarea', rows: 2 }),
+        toggle('In stock', it, 'available', render),
+      ]));
+  });
+
+  return [
+    h('p', { class: 'intro' }, 'Products in the "Gear" section. With payments switched on, items with a price get a Buy Now button that takes card payment and the delivery address.'),
+    h('section', { class: 'card' }, h('h2', {}, 'Products'), items,
+      h('button', {
+        class: 'btn add',
+        onclick: () => {
+          const id = newId('item');
+          s.items.push({ id, name: 'New item', description: '', price: null, image: '', sizes: [], available: true });
+          openState.add('item:' + id); markDirty(); render();
+        },
+      }, '+ Add product')),
+    h('section', { class: 'card' }, h('h2', {}, 'Shop settings'),
+      field('Delivery charge', s, 'shipping', { kind: 'money', placeholder: '0', hint: 'Added once per order at checkout. Leave at 0 for free delivery.' }),
+      field('Section heading', s, 'title'),
+      field('Sub-heading', s, 'subtitle'),
+      field('Note under the products', s, 'note', { kind: 'textarea', rows: 2 })),
+  ];
+};
+
+views.photos = () => {
+  const g = C.gallery;
+  const list = h('div');
+  g.forEach((p, i) => {
+    list.append(h('div', { class: 'sub', style: 'padding:14px' },
+      h('div', { class: 'photo', style: 'margin-bottom:10px' },
+        h('div', { class: 'thumb big', style: thumbStyle(p.src) }),
+        h('div', { class: 'photo-actions', style: 'flex:1' },
+          h('button', { class: 'btn', onclick: () => pickPhoto((u) => { p.src = u; render(); }) }, 'Replace'),
+          moveButtons(g, i, 'photo', render))),
+      field('Description (for screen readers & Google)', p, 'alt', { placeholder: 'e.g. Joe training a client' })));
+  });
+  return [
+    h('p', { class: 'intro' }, 'Photos from your phone are resized automatically before upload.'),
+    h('section', { class: 'card' }, h('h2', {}, 'About photo'),
+      photoEditor(C.about, 'photo', { big: true, allowRemove: false, after: render })),
+    h('section', { class: 'card' }, h('h2', {}, 'Photo strip'),
+      h('p', { class: 'intro' }, 'The full-width photos under the About section. Phones only show the first one.'),
+      list,
+      h('button', { class: 'btn add', onclick: () => pickPhoto((u) => { g.push({ src: u, alt: '' }); render(); }) }, '+ Add photo')),
+  ];
+};
+
+views.text = () => [
+  h('section', { class: 'card' }, h('h2', {}, 'Top of the page'),
+    field('Small label above your name', C.hero, 'chip'),
+    field('Tagline', C.hero, 'tagline', { hint: 'Also used in the footer.' }),
+    field('Scrolling banner words', C, 'ticker', { kind: 'lines', rows: 6, hint: 'One per line.' })),
+  h('section', { class: 'card' }, h('h2', {}, 'About'),
+    field('Bio', C.about, 'bio', { kind: 'textarea', rows: 5 }),
+    field('Highlights', C.about, 'highlights', { kind: 'lines', rows: 4, hint: 'One per line. Shown with a ✓ next to each.' })),
+  h('section', { class: 'card' }, h('h2', {}, 'Pricing section'),
+    field('Heading', C.pricing, 'title'),
+    field('Sub-heading', C.pricing, 'subtitle')),
+];
+
+views.contact = () => [
+  h('section', { class: 'card' }, h('h2', {}, 'How people reach you'),
+    field('Email', C.contact, 'email', { kind: 'email', hint: 'Every "email" and enquiry button goes here.' }),
+    field('Phone / WhatsApp', C.contact, 'phone', { kind: 'tel', hint: 'Include the country code, e.g. +44 7…' })),
+  h('section', { class: 'card' }, h('h2', {}, 'Social links'),
+    h('p', { class: 'intro' }, 'Leave one empty to hide that icon. Must start with https://'),
+    field('Instagram', C.contact, 'instagram', { kind: 'url', placeholder: 'https://www.instagram.com/…' }),
+    field('TikTok', C.contact, 'tiktok', { kind: 'url', placeholder: 'https://www.tiktok.com/@…' }),
+    field('YouTube', C.contact, 'youtube', { kind: 'url', placeholder: 'https://youtube.com/@…' })),
+  h('section', { class: 'card' }, h('h2', {}, 'Refer a friend'),
+    field('Offer text', C.contact, 'referral', { kind: 'textarea', rows: 2 })),
+];
+
+views.payments = () => {
+  const out = [];
+  const st = stripe || { connected: false };
+
+  out.push(h('section', { class: 'card' },
+    h('h2', {}, 'Online payments'),
+    toggle('Take card payments on the site', C.payments, 'enabled'),
+    h('p', { class: 'intro', style: 'margin:12px 0 0' },
+      'On: "Book Now" and "Buy Now" go to a secure Stripe checkout at the price shown. Off (or Stripe not connected): the buttons open an email to you instead. Remember to save.')));
+
+  const status = st.connected
+    ? h('div', { class: 'msg ok' },
+        h('div', {}, h('b', {}, 'Connected'), st.account ? ' to ' + st.account : '', ' ',
+          h('span', { class: 'pill ' + (st.live ? 'ok' : 'test') }, st.live ? 'LIVE' : 'TEST MODE')),
+        h('div', { style: 'font-size:13px;opacity:.8;margin-top:4px' }, 'Key ending …' + st.last4 + (st.connectedAt ? ' · connected ' + new Date(st.connectedAt).toLocaleDateString() : '')),
+        !st.live ? h('div', { style: 'font-size:13px;margin-top:6px' }, 'Test mode: no real money is taken. Connect a live key when you are ready.') : null)
+    : h('div', { class: 'msg info' }, h('b', {}, 'Stripe is not connected.'), ' Buttons will email you until it is.');
+
+  const keyObj = { key: '' };
+  const err = h('div', { class: 'msg err', hidden: true });
+  const connectBtn = h('button', { class: 'btn gold' }, st.connected ? 'Replace key' : 'Connect Stripe');
+  connectBtn.onclick = async () => {
+    err.hidden = true;
+    connectBtn.disabled = true; connectBtn.textContent = 'Checking…';
+    try {
+      const r = await api('stripe', { method: 'POST', json: { secretKey: keyObj.key } });
+      stripe = r.stripe;
+      notice('Stripe connected');
+      render();
+    } catch (e) {
+      err.textContent = e.message; err.hidden = false;
+      connectBtn.disabled = false; connectBtn.textContent = st.connected ? 'Replace key' : 'Connect Stripe';
+    }
+  };
+
+  const keyCard = h('section', { class: 'card' },
+    h('h2', {}, 'Stripe account'),
+    status,
+    st.source === 'env'
+      ? h('p', { class: 'intro' }, 'This key is set in the Netlify settings, so it can only be changed there.')
+      : [
+          h('p', { class: 'intro', style: 'margin-bottom:4px' }, st.connected ? 'To switch accounts, paste a new key:' : 'To connect your Stripe account:'),
+          h('ol', { class: 'steps' },
+            h('li', {}, 'Open ', h('a', { href: 'https://dashboard.stripe.com/apikeys/create?name=Joe%20Hardy%20Website&permissions%5B%5D=rak_checkout_session_write&permissions%5B%5D=rak_account_read', target: '_blank', rel: 'noopener' }, 'Stripe → Developers → API keys'), ' and choose ', h('b', {}, 'Create restricted key'), '.'),
+            h('li', {}, 'Name it ', h('b', {}, 'Joe Hardy Website'), '. Set ', h('b', {}, 'Checkout Sessions'), ' to ', h('b', {}, 'Write'), ' (and optionally ', h('b', {}, 'Accounts'), ' to ', h('b', {}, 'Read'), ' so your business name shows here). Leave everything else as None.'),
+            h('li', {}, 'Create it, copy the key (starts with ', h('b', {}, 'rk_live_'), ') and paste it below.')),
+          err,
+          h('label', { class: 'field' }, h('span', {}, 'Restricted key'),
+            h('input', { type: 'password', autocomplete: 'off', placeholder: 'rk_live_…', oninput: (e) => { keyObj.key = e.target.value; } })),
+          h('div', { style: 'display:flex;gap:10px;flex-wrap:wrap' },
+            connectBtn,
+            st.connected ? h('button', {
+              class: 'btn danger',
+              onclick: async () => {
+                if (!confirm('Disconnect Stripe? Buttons will go back to emailing you.')) return;
+                try { stripe = (await api('stripe', { method: 'DELETE' })).stripe; notice('Stripe disconnected'); render(); }
+                catch (e) { notice(e.message, true); }
+              },
+            }, 'Disconnect') : null),
+        ]);
+  out.push(keyCard);
+
+  out.push(h('section', { class: 'card' }, h('h2', {}, 'After someone pays'),
+    h('p', { class: 'intro', style: 'margin:0' },
+      'Stripe emails you a receipt for every payment, with the customer\'s name, email, phone (and size + delivery address for shop orders). See all payments in the ',
+      h('a', { href: 'https://dashboard.stripe.com/payments', target: '_blank', rel: 'noopener' }, 'Stripe dashboard'), '.')));
+  return out;
+};
+
+views.history = () => {
+  const wrap = h('section', { class: 'card' }, h('h2', {}, 'Earlier versions'),
+    h('p', { class: 'intro' }, 'Every time you save, the version before it is kept here (last 20). Restoring puts that version live straight away.'),
+    h('div', { class: 'empty' }, 'Loading…'));
+  api('history').then(({ versions }) => {
+    wrap.lastChild.remove();
+    if (!versions.length) { wrap.append(h('div', { class: 'empty' }, 'Nothing yet. Versions appear after your first save.')); return; }
+    versions.forEach((v) => {
+      wrap.append(h('div', { class: 'hist' },
+        h('div', { class: 'grow' }, new Date(v).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })),
+        h('button', {
+          class: 'btn',
+          onclick: async () => {
+            if (dirty && !confirm('You have unsaved changes. Throw them away and restore this version?')) return;
+            if (!dirty && !confirm('Restore the site to how it was at this time?')) return;
+            try {
+              C = (await api('restore', { method: 'POST', json: { version: v } })).content;
+              markClean('Restored — live now');
+              notice('Restored');
+              render();
+            } catch (e) { notice(e.message, true); }
+          },
+        }, 'Restore')));
+    });
+  }).catch((e) => { wrap.lastChild.textContent = e.message; });
+  return [wrap];
+};
+
+/* ════════════════════════════════════════════════════════════════════
+   Render / save / boot
+   ════════════════════════════════════════════════════════════════════ */
+function render() {
+  if (!views[tab]) tab = 'prices';
+  const tabs = document.getElementById('tabs');
+  tabs.replaceChildren(...TABS.map(([id, name]) => h('button', {
+    class: 'tab' + (id === tab ? ' on' : ''),
+    'aria-current': id === tab ? 'page' : null,
+    onclick: () => { tab = id; history.replaceState(null, '', '#' + id); render(); scrollTo(0, 0); },
+  }, name)));
+  const y = scrollY;
+  document.getElementById('main').replaceChildren(...views[tab]().flat());
+  scrollTo(0, y);
+}
+
+async function save() {
+  const btn = document.getElementById('save');
+  btn.disabled = true; btn.textContent = 'Saving…';
+  try {
+    const r = await api('content', { method: 'PUT', json: { content: C } });
+    C = r.content;
+    markClean('Saved — live now');
+    notice('Saved. The site is updated.');
+    render();
+  } catch (e) {
+    notice(e.message, true);
+    btn.disabled = false;
+  } finally {
+    btn.textContent = 'Save & publish';
+  }
+}
+
+function logout() {
+  token = null;
+  localStorage.removeItem(TOKEN_KEY);
+  document.getElementById('app').hidden = true;
+  document.getElementById('login').hidden = false;
+}
+
+async function boot() {
+  if (!token) return logout();
+  try {
+    const r = await api('content');
+    C = r.content; stripe = r.stripe;
+    document.getElementById('login').hidden = true;
+    document.getElementById('app').hidden = false;
+    markClean();
+    render();
+  } catch (e) {
+    if (token) notice(e.message, true);
+  }
+}
+
+document.getElementById('login-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const btn = document.getElementById('login-btn');
+  const err = document.getElementById('login-err');
+  btn.disabled = true; btn.textContent = 'Checking…'; err.hidden = true;
+  try {
+    token = (await api('login', { method: 'POST', json: { password: document.getElementById('pw').value } })).token;
+    localStorage.setItem(TOKEN_KEY, token);
+    document.getElementById('pw').value = '';
+    await boot();
+  } catch (e2) {
+    err.textContent = e2.message; err.hidden = false;
+  } finally {
+    btn.disabled = false; btn.textContent = 'Log in';
+  }
+});
+
+document.getElementById('save').addEventListener('click', save);
+document.getElementById('logout').addEventListener('click', () => {
+  if (dirty && !confirm('You have unsaved changes. Log out anyway?')) return;
+  dirty = false; logout();
+});
+window.addEventListener('beforeunload', (e) => { if (dirty) { e.preventDefault(); e.returnValue = ''; } });
+document.addEventListener('keydown', (e) => {
+  if ((e.metaKey || e.ctrlKey) && e.key === 's') { e.preventDefault(); if (dirty) save(); }
+});
+
+boot();
+</script>
+</body>
+</html>

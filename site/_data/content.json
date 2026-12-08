@@ -1,0 +1,98 @@
+{
+  "hero": {
+    "chip": "Personal Training · Online & In Person",
+    "tagline": "Get Fit, Stronger & Motivated!"
+  },
+  "ticker": ["GET FIT", "STRONGER", "MOTIVATED", "ONLINE & IN PERSON", "CERTIFIED PT", "TAILORED PLANS", "NUTRITION GUIDANCE", "BUILD MUSCLE", "BURN FAT", "JOIN JOE HARDY"],
+  "about": {
+    "photo": "/images/joe-about.jpg",
+    "bio": "Joe Hardy is a certified personal trainer dedicated to helping you build muscle, burn fat, and stay motivated — whether you train online or face to face.",
+    "highlights": ["Tailored Workout Plans", "Nutrition Guidance", "Accountability & Motivation"]
+  },
+  "gallery": [
+    { "src": "/images/joe-action.jpg", "alt": "Joe Hardy holding a weight plate" },
+    { "src": "/images/joe-training.jpg", "alt": "Joe Hardy training with dumbbells" }
+  ],
+  "pricing": {
+    "title": "PACKAGES",
+    "subtitle": "Choose the plan that fits your goals.",
+    "categories": [
+      {
+        "id": "in-person",
+        "name": "In Person",
+        "packages": [
+          {
+            "id": "ip-1to1",
+            "name": "1:1 In Person Personal Training",
+            "tags": ["Tailored Workout Plans", "Nutrition Guidance", "Accountability & Motivation"],
+            "options": [
+              { "id": "ps", "label": "Per Session", "price": 80, "billing": "once", "badge": "", "available": true },
+              { "id": "5s", "label": "5 Sessions", "price": 250, "billing": "once", "badge": "", "available": true },
+              { "id": "10s", "label": "10 Sessions", "price": 400, "billing": "once", "badge": "Best Value ★", "available": true }
+            ]
+          },
+          {
+            "id": "ip-couple",
+            "name": "Couple Package",
+            "tags": ["Train Together", "Shared Goals", "Nutrition & Lifestyle Coaching"],
+            "options": [
+              { "id": "ps", "label": "Per Session", "price": 150, "billing": "once", "badge": "", "available": true },
+              { "id": "5s", "label": "5 Sessions", "price": 400, "billing": "once", "badge": "", "available": true },
+              { "id": "10s", "label": "10 Sessions", "price": 600, "billing": "once", "badge": "Best Value ★", "available": true }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "online",
+        "name": "Online",
+        "packages": [
+          {
+            "id": "ol-1to1",
+            "name": "1:1 Online Personal Training",
+            "tags": ["Tailored Workout Plans", "Nutrition Guidance", "Accountability & Motivation"],
+            "options": [
+              { "id": "ps", "label": "Per Session", "price": 50, "billing": "once", "badge": "", "available": true },
+              { "id": "5s", "label": "5 Sessions", "price": 200, "billing": "once", "badge": "", "available": true },
+              { "id": "10s", "label": "10 Sessions", "price": 300, "billing": "once", "badge": "Best Value ★", "available": true }
+            ]
+          },
+          {
+            "id": "ol-couple",
+            "name": "Couple Online Package",
+            "tags": ["Train Together", "Shared Goals", "Nutrition & Lifestyle Coaching"],
+            "options": [
+              { "id": "ps", "label": "Per Session", "price": 80, "billing": "once", "badge": "", "available": true },
+              { "id": "5s", "label": "5 Sessions", "price": 300, "billing": "once", "badge": "", "available": true },
+              { "id": "10s", "label": "10 Sessions", "price": 500, "billing": "once", "badge": "Best Value ★", "available": true }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "shop": {
+    "title": "GEAR",
+    "subtitle": "Rep the brand. All items available in multiple sizes.",
+    "note": "Message us to check availability and sizes. Orders fulfilled directly.",
+    "shipping": 0,
+    "items": [
+      { "id": "t-shirt", "name": "T-Shirt", "price": null, "image": "", "sizes": ["S", "M", "L", "XL"], "available": true },
+      { "id": "shorts", "name": "Shorts", "price": null, "image": "", "sizes": ["S", "M", "L", "XL"], "available": true },
+      { "id": "tracksuit", "name": "Tracksuit", "price": null, "image": "", "sizes": ["S", "M", "L", "XL"], "available": true },
+      { "id": "cap", "name": "Cap", "price": null, "image": "", "sizes": [], "available": true },
+      { "id": "socks", "name": "Socks", "price": null, "image": "", "sizes": [], "available": true }
+    ]
+  },
+  "contact": {
+    "email": "naxyjoe999@gmail.com",
+    "phone": "+44 7432 846353",
+    "instagram": "https://www.instagram.com/joehardyfitness_",
+    "tiktok": "https://www.tiktok.com/@joehardyfitness",
+    "youtube": "https://youtube.com/@joehardyfitness",
+    "referral": "Refer a friend & get 75% off your next monthly subscription!"
+  },
+  "payments": {
+    "enabled": true
+  }
+}
