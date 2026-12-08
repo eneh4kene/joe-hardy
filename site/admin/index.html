@@ -195,12 +195,13 @@
     .empty { color: var(--muted); font-size: 14px; padding: 8px 0 14px; }
 
     .notice {
-      position: fixed; left: 50%; top: 16px; transform: translate(-50%, -120%); z-index: 50;
+      position: fixed; left: 50%; top: 16px; transform: translate(-50%, calc(-100% - 24px)); z-index: 50;
+      visibility: hidden;
       background: var(--card); border: 1px solid var(--gold); border-radius: 8px;
-      padding: 12px 18px; font-size: 14px; max-width: 92vw; transition: transform .25s;
+      padding: 12px 18px; font-size: 14px; max-width: 92vw; transition: transform .25s, visibility .25s;
       box-shadow: 0 10px 30px rgba(0,0,0,.5);
     }
-    .notice.show { transform: translate(-50%, 0); }
+    .notice.show { transform: translate(-50%, 0); visibility: visible; }
     .notice.err { border-color: var(--danger); }
   </style>
 </head>
