@@ -2,7 +2,7 @@ import Stripe from 'stripe';
 import { createHash } from 'node:crypto';
 import {
   siteStore, privateStore, mediaStore, loadContent, getStripeKey, normalize,
-  json, checkPassword, issueToken, isAuthed,
+  json, checkPassword, setOwnerPassword, issueToken, isAuthed,
 } from '../lib/shared.mjs';
 
 const HISTORY_KEEP = 20;
@@ -16,14 +16,14 @@ export default async (req, context) => {
 
   if (action === 'login' && req.method === 'POST') {
     const { password } = await req.json().catch(() => ({}));
-    if (!checkPassword(password)) {
+    if (!(await checkPassword(password))) {
       await new Promise((r) => setTimeout(r, 1200)); // slow down guessing
       return json({ error: 'Wrong password' }, 401);
     }
-    return json({ token: issueToken() });
+    return json({ token: await issueToken() });
   }
 
-  if (!isAuthed(req)) return json({ error: 'Please log in again' }, 401);
+  if (!(await isAuthed(req))) return json({ error: 'Please log in again' }, 401);
 
   switch (`${req.method} ${action}`) {
     case 'GET content':
@@ -80,6 +80,19 @@ export default async (req, context) => {
       if (check.error) return json({ error: check.error }, 400);
       await privateStore().setJSON('stripe', { secretKey: k, account: check.account, connectedAt: new Date().toISOString() });
       return json({ ok: true, stripe: await stripeStatus() });
+    }
+
+    case 'POST password': {
+      const { current, next } = await req.json().catch(() => ({}));
+      if (!(await checkPassword(current))) {
+        await new Promise((r) => setTimeout(r, 1200));
+        return json({ error: 'Your current password is not right' }, 400);
+      }
+      if (typeof next !== 'string' || next.length < 8) return json({ error: 'The new password needs at least 8 characters' }, 400);
+      if (next.length > 200) return json({ error: 'That password is too long' }, 400);
+      await setOwnerPassword(next);
+      // every other device is now logged out; keep this one logged in
+      return json({ ok: true, token: await issueToken() });
     }
 
     case 'DELETE stripe':

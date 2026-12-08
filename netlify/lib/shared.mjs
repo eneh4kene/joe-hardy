@@ -1,5 +1,5 @@
 import { getStore } from '@netlify/blobs';
-import { createHmac, createHash, timingSafeEqual } from 'node:crypto';
+import { createHmac, createHash, timingSafeEqual, scryptSync, randomBytes } from 'node:crypto';
 import seed from '../../site/_data/content.json' with { type: 'json' };
 
 /* ── Storage ──
@@ -29,17 +29,26 @@ export const json = (data, status = 200, headers = {}) =>
   });
 
 /* ── Admin auth ──
-   One password (env ADMIN_PASSWORD). A session token is "<expiry>.<hmac>", signed with a
-   key derived from the password, so changing the password logs every device out.   */
+   Two passwords can log in:
+   • the owner's own password, set from the admin and stored as a scrypt hash in the
+     private store (so nobody, including the developer, can read it back), and
+   • the recovery password in env ADMIN_PASSWORD, which only the developer knows.
+   A session token is "<expiry>.<hmac>". The signing key is derived from both, so changing
+   either password logs every device out.                                              */
 const SESSION_DAYS = 30;
 
-function signingKey() {
-  const pw = process.env.ADMIN_PASSWORD;
-  if (!pw) throw new Error('ADMIN_PASSWORD is not set');
-  return createHash('sha256').update('jhf-admin:' + pw).digest();
+async function ownerPassword() {
+  return (await privateStore().get('admin-password', { type: 'json' })) || null;
 }
 
-const sign = (exp) => createHmac('sha256', signingKey()).update(String(exp)).digest('base64url');
+async function signingKey() {
+  const pw = process.env.ADMIN_PASSWORD;
+  if (!pw) throw new Error('ADMIN_PASSWORD is not set');
+  const owner = await ownerPassword();
+  return createHash('sha256').update('jhf-admin:' + pw + ':' + (owner ? owner.hash : '')).digest();
+}
+
+const sign = async (exp) => createHmac('sha256', await signingKey()).update(String(exp)).digest('base64url');
 
 function safeEqual(a, b) {
   const ab = Buffer.from(String(a));
@@ -47,25 +56,36 @@ function safeEqual(a, b) {
   return ab.length === bb.length && timingSafeEqual(ab, bb);
 }
 
-export function checkPassword(pw) {
+const hashWith = (pw, salt) => scryptSync(pw, salt, 32).toString('hex');
+
+/* Returns 'owner', 'recovery' or null. */
+export async function checkPassword(pw) {
+  if (typeof pw !== 'string' || !pw) return null;
+  const owner = await ownerPassword();
+  if (owner && safeEqual(hashWith(pw, owner.salt), owner.hash)) return 'owner';
   const real = process.env.ADMIN_PASSWORD;
-  if (!real || typeof pw !== 'string') return false;
   // hash both sides so lengths always match and comparison is constant-time
-  const h = (s) => createHash('sha256').update(s).digest('hex');
-  return safeEqual(h(pw), h(real));
+  const h = (x) => createHash('sha256').update(x).digest('hex');
+  if (real && safeEqual(h(pw), h(real))) return 'recovery';
+  return null;
 }
 
-export function issueToken() {
+export async function setOwnerPassword(pw) {
+  const salt = randomBytes(16).toString('hex');
+  await privateStore().setJSON('admin-password', { salt, hash: hashWith(pw, salt), changedAt: new Date().toISOString() });
+}
+
+export async function issueToken() {
   const exp = Date.now() + SESSION_DAYS * 864e5;
-  return exp + '.' + sign(exp);
+  return exp + '.' + (await sign(exp));
 }
 
-export function isAuthed(req) {
+export async function isAuthed(req) {
   const m = /^Bearer (\d+)\.([\w-]+)$/.exec(req.headers.get('authorization') || '');
   if (!m) return false;
   const exp = Number(m[1]);
   if (!(exp > Date.now())) return false;
-  try { return safeEqual(sign(exp), m[2]); } catch { return false; }
+  try { return safeEqual(await sign(exp), m[2]); } catch { return false; }
 }
 
 /* ── Content validation ──

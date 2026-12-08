@@ -261,6 +261,7 @@ const TABS = [
   ['contact', 'Contact'],
   ['payments', 'Payments'],
   ['history', 'History'],
+  ['password', 'Password'],
 ];
 const BILLING = [['once', 'One-off'], ['week', 'Every week'], ['month', 'Every month'], ['year', 'Every year']];
 
@@ -706,6 +707,42 @@ views.history = () => {
     });
   }).catch((e) => { wrap.lastChild.textContent = e.message; });
   return [wrap];
+};
+
+views.password = () => {
+  const v = { current: '', next: '', confirm: '' };
+  const input = (label, key, auto) => h('label', { class: 'field' }, h('span', {}, label),
+    h('input', { type: 'password', autocomplete: auto, oninput: (e) => { v[key] = e.target.value; } }));
+  const err = h('div', { class: 'msg err', hidden: true });
+  const btn = h('button', { class: 'btn gold', type: 'submit' }, 'Change password');
+  const form = h('form', {
+    onsubmit: async (e) => {
+      e.preventDefault();
+      err.hidden = true;
+      if (v.next.length < 8) { err.textContent = 'The new password needs at least 8 characters.'; err.hidden = false; return; }
+      if (v.next !== v.confirm) { err.textContent = 'The two new passwords do not match.'; err.hidden = false; return; }
+      btn.disabled = true; btn.textContent = 'Saving…';
+      try {
+        const r = await api('password', { method: 'POST', json: { current: v.current, next: v.next } });
+        token = r.token;
+        localStorage.setItem(TOKEN_KEY, token);
+        form.reset();
+        notice('Password changed. Other devices have been logged out.');
+      } catch (e2) {
+        err.textContent = e2.message; err.hidden = false;
+      } finally {
+        btn.disabled = false; btn.textContent = 'Change password';
+      }
+    },
+  },
+    err,
+    input('Current password', 'current', 'current-password'),
+    input('New password', 'next', 'new-password'),
+    input('New password again', 'confirm', 'new-password'),
+    btn);
+  return [h('section', { class: 'card' }, h('h2', {}, 'Change password'),
+    h('p', { class: 'intro' }, 'At least 8 characters. Changing it logs out every other phone or computer that is logged in to this admin.'),
+    form)];
 };
 
 /* ════════════════════════════════════════════════════════════════════
