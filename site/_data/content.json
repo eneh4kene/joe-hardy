@@ -13,6 +13,7 @@
     { "src": "/images/joe-action.jpg", "alt": "Joe Hardy holding a weight plate" },
     { "src": "/images/joe-training.jpg", "alt": "Joe Hardy training with dumbbells" }
   ],
+  "results": { "title": "RESULTS", "subtitle": "Real clients. Real progress.", "items": [] },
   "pricing": {
     "title": "PACKAGES",
     "subtitle": "Choose the plan that fits your goals.",

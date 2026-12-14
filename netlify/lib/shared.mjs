@@ -133,7 +133,7 @@ function linkUrl(v) {
 export function normalize(c) {
   c = c && typeof c === 'object' ? c : {};
   const hero = c.hero || {}, about = c.about || {}, pricing = c.pricing || {}, shop = c.shop || {};
-  const contact = c.contact || {}, payments = c.payments || {};
+  const contact = c.contact || {}, payments = c.payments || {}, results = c.results || {};
 
   const categories = uniqueIds((Array.isArray(pricing.categories) ? pricing.categories : []).slice(0, 12), (x) => x.name)
     .map((cat) => ({
@@ -177,6 +177,19 @@ export function normalize(c) {
       .map((g) => ({ src: imageUrl(g && g.src), alt: str(g && g.alt, 160) }))
       .filter((g) => g.src)
       .slice(0, 12),
+    results: {
+      title: str(results.title, 60),
+      subtitle: str(results.subtitle, 200),
+      items: uniqueIds((Array.isArray(results.items) ? results.items : []).slice(0, 30), (x) => x.name).map((r) => ({
+        id: r.id,
+        name: str(r.name, 80),
+        detail: str(r.detail, 120),
+        quote: str(r.quote, 700),
+        before: imageUrl(r.before),
+        after: imageUrl(r.after),
+        visible: bool(r.visible),
+      })).filter((r) => r.name || r.quote || r.before || r.after),
+    },
     pricing: { title: str(pricing.title, 60), subtitle: str(pricing.subtitle, 200), categories },
     shop: {
       title: str(shop.title, 60),

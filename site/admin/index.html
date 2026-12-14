@@ -257,6 +257,7 @@ let tab = location.hash.slice(1) || 'prices';
 const TABS = [
   ['prices', 'Prices'],
   ['shop', 'Shop'],
+  ['results', 'Results'],
   ['photos', 'Photos'],
   ['text', 'Text'],
   ['contact', 'Contact'],
@@ -561,6 +562,43 @@ views.shop = () => {
       field('Section heading', s, 'title'),
       field('Sub-heading', s, 'subtitle'),
       field('Note under the products', s, 'note', { kind: 'textarea', rows: 2 })),
+  ];
+};
+
+views.results = () => {
+  const r = C.results;
+  const items = h('div');
+  r.items.forEach((it, i) => {
+    items.append(details('res:' + it.id,
+      [h('span', { class: 'grow' }, it.name || 'New result'),
+       h('span', { class: 'meta' }, it.visible ? 'Showing' : 'Hidden'),
+       moveButtons(r.items, i, 'result', render)],
+      [
+        h('div', { class: 'grid2' },
+          photoEditor(it, 'before', { label: 'before photo', after: render }),
+          photoEditor(it, 'after', { label: 'after photo', after: render })),
+        h('div', { class: 'grid2' },
+          field('Name', it, 'name', { placeholder: 'e.g. Sarah M.' }),
+          field('Result (optional)', it, 'detail', { placeholder: 'e.g. Lost 12kg in 12 weeks' })),
+        field('Their words', it, 'quote', { kind: 'textarea', rows: 3, placeholder: 'What did they say about training with you?' }),
+        toggle('Show on the website', it, 'visible', render),
+        h('button', { class: 'btn danger', onclick: () => { if (confirm('Delete this result?')) { r.items.splice(i, 1); markDirty(); render(); } } }, 'Delete'),
+      ]));
+  });
+  return [
+    h('p', { class: 'intro' }, 'Client testimonials and before/after photos. The "Results" section only appears on the site once at least one is showing. Only post a client\'s photo with their OK. You can add just a quote, just photos, or both.'),
+    h('section', { class: 'card' }, h('h2', {}, 'Client results'), items,
+      h('button', {
+        class: 'btn add',
+        onclick: () => {
+          const id = newId('res');
+          r.items.push({ id, name: '', detail: '', quote: '', before: '', after: '', visible: true });
+          openState.add('res:' + id); markDirty(); render();
+        },
+      }, '+ Add a result')),
+    h('section', { class: 'card' }, h('h2', {}, 'Section heading'),
+      field('Heading', r, 'title'),
+      field('Sub-heading', r, 'subtitle')),
   ];
 };
 
