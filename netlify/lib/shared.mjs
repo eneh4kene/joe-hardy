@@ -177,15 +177,21 @@ export function normalize(c) {
       })),
     }));
 
-  const items = uniqueIds((Array.isArray(shop.items) ? shop.items : []).slice(0, 60), (x) => x.name).map((it) => ({
+  const items = uniqueIds((Array.isArray(shop.items) ? shop.items : []).slice(0, 60), (x) => x.name).map((it) => {
+    // Several photos per product. `image` stays as the first one for older content.
+    const images = [...(Array.isArray(it.images) ? it.images : []), ...(it.images ? [] : [it.image])]
+      .map(imageUrl).filter(Boolean).slice(0, 8);
+    return {
     id: it.id,
     name: str(it.name, 80) || 'Untitled item',
     description: str(it.description, 400),
     price: price(it.price),
-    image: imageUrl(it.image),
+    images,
+    image: images[0] || '',
     sizes: strList(it.sizes, 15),
     available: bool(it.available),
-  }));
+    };
+  });
 
   return {
     hero: { chip: str(hero.chip, 120), tagline: str(hero.tagline, 120) },

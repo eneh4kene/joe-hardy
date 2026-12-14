@@ -371,6 +371,26 @@ function toggle(label, obj, key, onChange) {
     label);
 }
 
+/* A list of photos (obj[key] is an array): move, delete, and add more. The first is the main one. */
+function photosEditor(obj, key, { after, max = 8 }) {
+  const arr = obj[key] = obj[key] || [];
+  const box = h('div', { class: 'field' }, h('span', {}, 'Photos'),
+    h('small', {}, 'The first photo is the main one customers see first. Add as many angles as you like (up to ' + max + ').'));
+  arr.forEach((u, i) => {
+    box.append(h('div', { class: 'photo', style: 'margin-top:8px' },
+      h('div', { class: 'thumb', style: thumbStyle(u) }),
+      h('div', { class: 'photo-actions' },
+        h('span', { class: 'meta' }, i === 0 ? 'Main photo' : 'Photo ' + (i + 1)),
+        h('button', { class: 'btn', onclick: () => pickPhoto((n) => { arr[i] = n; after(); }) }, 'Replace'),
+        moveButtons(arr, i, 'photo', after))));
+  });
+  if (arr.length < max) {
+    box.append(h('button', { class: 'btn add', style: 'margin-top:8px', onclick: () => pickPhoto((n) => { arr.push(n); after(); }) },
+      arr.length ? '+ Add another photo' : '+ Add photo'));
+  }
+  return box;
+}
+
 /* Up / down / delete buttons for item i of arr. */
 function moveButtons(arr, i, what, after) {
   const mv = (d) => (e) => {
@@ -537,7 +557,7 @@ views.shop = () => {
        h('span', { class: 'meta' }, it.available ? fmt(it.price) : 'Sold out'),
        moveButtons(s.items, i, 'item', render)],
       [
-        photoEditor(it, 'image', { label: 'photo', after: render }),
+        photosEditor(it, 'images', { after: render }),
         h('div', { class: 'grid2' },
           field('Name', it, 'name'),
           field('Price', it, 'price', { kind: 'money', placeholder: 'Price on request' })),
@@ -554,7 +574,7 @@ views.shop = () => {
         class: 'btn add',
         onclick: () => {
           const id = newId('item');
-          s.items.push({ id, name: 'New item', description: '', price: null, image: '', sizes: [], available: true });
+          s.items.push({ id, name: 'New item', description: '', price: null, images: [], image: '', sizes: [], available: true });
           openState.add('item:' + id); markDirty(); render();
         },
       }, '+ Add product')),

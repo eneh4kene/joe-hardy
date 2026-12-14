@@ -52,7 +52,7 @@ export default async (req) => {
         price_data: {
           currency: 'gbp',
           unit_amount: Math.round(item.price * 100),
-          product_data: { name: item.name, ...(item.image.startsWith('https://') ? { images: [item.image] } : {}) },
+          product_data: { name: item.name, ...(item.images.length ? { images: item.images.map((u) => (u.startsWith('/') ? origin + u : u)) } : {}) },
         },
         quantity: 1,
         adjustable_quantity: { enabled: true, minimum: 1, maximum: 10 },

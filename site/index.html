@@ -532,6 +532,11 @@
     .vplay::after { content: ''; border-left: 16px solid #000; border-top: 10px solid transparent; border-bottom: 10px solid transparent; margin-left: 4px; }
     .vcard iframe { width: 100%; aspect-ratio: 16 / 9; border: 0; display: block; }
     .vtitle { padding: 14px 16px 16px; font-size: 14px; line-height: 1.45; color: #ddd; }
+    @media (max-width: 700px) {
+      .watch { padding: 72px 0 24px; }
+      .watch-grid { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; gap: 12px; margin: 0 -24px; padding: 0 24px 6px; scrollbar-width: none; }
+      .vcard { flex: 0 0 82%; scroll-snap-align: start; }
+    }
     .watch-cta { text-align: center; margin-top: 36px; }
     .watch-cta a { display: inline-block; text-decoration: none; }
     .results { padding: 120px 0 40px; }
@@ -768,6 +773,10 @@
       position: absolute; inset: 0;
       background: linear-gradient(to bottom, transparent 40%, rgba(0,0,0,0.65));
     }
+.mthumbs { position: absolute; left: 8px; right: 8px; bottom: 8px; z-index: 2; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
+    .mthumb { flex: 0 0 auto; width: 36px; height: 36px; padding: 0; border: 2px solid rgba(255,255,255,0.35); background: #000; cursor: pointer; overflow: hidden; border-radius: 3px; }
+    .mthumb.on { border-color: var(--gold); }
+    .mthumb img { width: 100%; height: 100%; object-fit: cover; display: block; transition: none; transform: none !important; }
     .mcard-placeholder {
       position: absolute; inset: 0;
       display: flex; flex-direction: column; align-items: center; justify-content: center;
@@ -1603,8 +1612,11 @@
       const grid = document.getElementById('merch-grid');
       grid.innerHTML = shop.items.map(item => {
         const name = esc(item.name);
-        const img = item.image
-          ? `<img src="${esc(item.image)}" alt="${name} — Joe Hardy Fitness" width="300" height="300" loading="lazy">`
+        const pics = item.images && item.images.length ? item.images : (item.image ? [item.image] : []);
+        const thumbs = pics.length > 1 ? `<div class="mthumbs">${pics.map((u, n) =>
+          `<button type="button" class="mthumb${n ? '' : ' on'}" data-src="${esc(u)}" aria-label="Photo ${n + 1} of ${pics.length}"><img src="${esc(u)}" alt="" loading="lazy"></button>`).join('')}</div>` : '';
+        const img = pics.length
+          ? `<img class="mmain" src="${esc(pics[0])}" alt="${name} — Joe Hardy Fitness" width="300" height="300" loading="lazy">`
           : `<div class="mcard-placeholder" aria-hidden="true"><span>${name}</span><small style="font-family:'Inter',sans-serif;font-size:10px;letter-spacing:0.1em;text-transform:uppercase;opacity:0.7">Photo coming soon</small></div>`;
         const price = item.price != null
           ? `<div class="mcard-price">${money(item.price)}</div>`
@@ -1614,7 +1626,7 @@
           ? `<span class="btn-order is-off">Sold Out</span>`
           : `<a href="${esc(mailto('Merch Enquiry – ' + item.name))}" class="btn-order"${checkoutOn && item.price ? ` data-buy='${esc(JSON.stringify({ type: 'shop', item: item.id }))}'` : ''}>${checkoutOn && item.price ? 'Buy Now' : 'Order Now'}</a>`;
         return `<div class="mcard fade-up${item.available ? '' : ' off'}">
-          <div class="mcard-img">${img}<div class="mcard-overlay"></div></div>
+          <div class="mcard-img">${img}<div class="mcard-overlay"></div>${thumbs}</div>
           <div class="mcard-body">
             <div class="mcard-name">${name}</div>
             ${item.description ? `<div class="mcard-desc">${esc(item.description)}</div>` : ''}
@@ -1624,6 +1636,14 @@
       }).join('');
       enhance(grid);
     }
+    // Tapping a small photo swaps the main one.
+    document.addEventListener('click', (e) => {
+      const t = e.target.closest('.mthumb');
+      if (!t) return;
+      const box = t.closest('.mcard-img');
+      box.querySelector('.mmain').src = t.dataset.src;
+      box.querySelectorAll('.mthumb').forEach(b => b.classList.toggle('on', b === t));
+    });
 
     /* ── CHECKOUT ──
        Buttons with data-buy go to Stripe Checkout; the server looks up the real price.
