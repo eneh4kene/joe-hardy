@@ -257,6 +257,7 @@ let tab = location.hash.slice(1) || 'prices';
 const TABS = [
   ['prices', 'Prices'],
   ['shop', 'Shop'],
+  ['videos', 'Videos'],
   ['results', 'Results'],
   ['photos', 'Photos'],
   ['text', 'Text'],
@@ -338,7 +339,7 @@ function field(label, obj, key, o = {}) {
     });
   } else if (kind === 'select') {
     input = h('select', { onchange: (e) => set(e.target.value) },
-      o.options.map(([v, t]) => h('option', { value: v, selected: obj[key] === v }, t)));
+      o.options.map(([v, t]) => h('option', { value: v, selected: String(obj[key]) === String(v) }, t)));
   } else if (kind === 'money') {
     input = h('input', {
       type: 'number', inputMode: 'decimal', min: '0', step: '0.01',
@@ -562,6 +563,34 @@ views.shop = () => {
       field('Section heading', s, 'title'),
       field('Sub-heading', s, 'subtitle'),
       field('Note under the products', s, 'note', { kind: 'textarea', rows: 2 })),
+  ];
+};
+
+views.videos = () => {
+  const y = C.youtube;
+  const list = h('div');
+  y.picks.forEach((p, i) => {
+    list.append(h('div', { class: 'sub', style: 'padding:14px' },
+      field('YouTube link', p, 'url', { kind: 'url', placeholder: 'https://youtu.be/…' }),
+      h('div', { class: 'photo-actions' },
+        moveButtons(y.picks, i, 'video', render),
+        h('button', { class: 'btn danger', onclick: () => { y.picks.splice(i, 1); markDirty(); render(); } }, 'Remove'))));
+  });
+  return [
+    h('p', { class: 'intro' }, 'Shows a "Watch" section with your YouTube videos. Click a video and it plays right on the site. Hidden if there is nothing to show.'),
+    h('section', { class: 'card' }, h('h2', {}, 'Show on the website'),
+      toggle('Show the Watch section', y, 'enabled'),
+      field('Heading', y, 'title'),
+      field('Sub-heading', y, 'subtitle'),
+      field('How many videos', y, 'max', { kind: 'select', options: [[3, '3'], [6, '6'], [9, '9'], [12, '12']] })),
+    h('section', { class: 'card' }, h('h2', {}, 'Your picks'),
+      h('p', { class: 'intro' }, 'Paste the link of any video you want to feature. They show first, in this order.'),
+      list,
+      h('button', { class: 'btn add', onclick: () => { y.picks.push({ url: '' }); markDirty(); render(); } }, '+ Add a video')),
+    h('section', { class: 'card' }, h('h2', {}, 'Latest uploads'),
+      toggle('Fill any spare spots with my newest videos', y, 'auto'),
+      field('Only videos with these words in the title', y, 'filter', { hint: 'Separate with commas, e.g. workout, abs, stretch. This keeps non-fitness videos off the site. Leave empty to allow every video.' }),
+      field('Channel ID', y, 'channelId', { hint: 'Already set to your channel. Only change this if you move to a different channel.' })),
   ];
 };
 

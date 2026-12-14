@@ -141,10 +141,21 @@ function videoLink(v) {
   return known || /\.(mp4|webm|mov)$/i.test(u.pathname) ? s : '';
 }
 
+export function youtubeId(v) {
+  let u;
+  try { u = new URL(String(v || '').trim()); } catch { return ''; }
+  const host = u.hostname.replace(/^www\./, '');
+  let id = '';
+  if (host === 'youtu.be') id = u.pathname.slice(1);
+  else if (host === 'youtube.com' || host === 'm.youtube.com') id = u.searchParams.get('v') || (u.pathname.match(/^\/(?:shorts|embed|live)\/([^/?]+)/) || [])[1] || '';
+  return /^[\w-]{6,20}$/.test(id) ? id : '';
+}
+
 export function normalize(c) {
   c = c && typeof c === 'object' ? c : {};
   const hero = c.hero || {}, about = c.about || {}, pricing = c.pricing || {}, shop = c.shop || {};
   const contact = c.contact || {}, payments = c.payments || {}, results = c.results || {};
+  const yt = c.youtube && typeof c.youtube === 'object' ? c.youtube : seed.youtube || {};
 
   const categories = uniqueIds((Array.isArray(pricing.categories) ? pricing.categories : []).slice(0, 12), (x) => x.name)
     .map((cat) => ({
@@ -188,6 +199,18 @@ export function normalize(c) {
       .map((g) => ({ src: imageUrl(g && g.src), alt: str(g && g.alt, 160) }))
       .filter((g) => g.src)
       .slice(0, 12),
+    youtube: {
+      enabled: bool(yt.enabled),
+      title: str(yt.title, 60),
+      subtitle: str(yt.subtitle, 200),
+      channelId: /^UC[\w-]{22}$/.test(str(yt.channelId, 40)) ? str(yt.channelId, 40) : '',
+      max: [3, 6, 9, 12].includes(Number(yt.max)) ? Number(yt.max) : 6,
+      auto: bool(yt.auto),
+      filter: str(yt.filter, 200),
+      picks: (Array.isArray(yt.picks) ? yt.picks : []).slice(0, 30)
+        .map((p) => ({ url: str(p && p.url, 300) }))
+        .filter((p) => youtubeId(p.url)),
+    },
     results: {
       title: str(results.title, 60),
       subtitle: str(results.subtitle, 200),
