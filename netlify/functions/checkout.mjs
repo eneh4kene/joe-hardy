@@ -33,7 +33,7 @@ export default async (req) => {
       unit_amount: Math.round(opt.price * 100),
       product_data: { name: `${pkg.name} — ${opt.label}`, description: cat.name },
     };
-    if (opt.billing !== 'once') priceData.recurring = { interval: opt.billing };
+    if (opt.billing !== 'once') priceData.recurring = opt.billing === 'quarter' ? { interval: 'month', interval_count: 3 } : { interval: opt.billing };
 
     Object.assign(params, {
       mode: opt.billing === 'once' ? 'payment' : 'subscription',

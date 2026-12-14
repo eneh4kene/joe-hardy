@@ -94,7 +94,7 @@ export async function isAuthed(req) {
 const str = (v, max = 500) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
 const strList = (v, max = 30) => (Array.isArray(v) ? v.map((x) => str(x, 120)).filter(Boolean).slice(0, max) : []);
 const bool = (v, dflt = true) => (typeof v === 'boolean' ? v : dflt);
-const BILLING = ['once', 'week', 'month', 'year'];
+const BILLING = ['once', 'week', 'month', 'quarter', 'year'];
 
 export function price(v) {
   if (v === null || v === undefined || v === '') return null;

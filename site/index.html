@@ -1340,7 +1340,7 @@
     function money(n) {
       return '£' + (Number.isInteger(n) ? n : n.toFixed(2));
     }
-    const PER = { week: 'wk', month: 'mo', year: 'yr' };
+    const PER = { week: 'wk', month: 'mo', quarter: '3 mo', year: 'yr' };
 
     let site = null;          // content from /api/content
     let checkoutOn = false;   // Stripe connected + payments switched on in the admin
