@@ -130,6 +130,17 @@ function linkUrl(v) {
   return /^https:\/\/[^"'<>\s]+$/.test(s) ? s : '';
 }
 
+// Testimonial videos: a YouTube or Vimeo link, or a direct https link to an .mp4/.webm/.mov file.
+function videoLink(v) {
+  const s = linkUrl(v);
+  if (!s) return '';
+  let u;
+  try { u = new URL(s); } catch { return ''; }
+  const host = u.hostname.replace(/^www\./, '');
+  const known = ['youtube.com', 'm.youtube.com', 'youtu.be', 'youtube-nocookie.com', 'vimeo.com'].includes(host);
+  return known || /\.(mp4|webm|mov)$/i.test(u.pathname) ? s : '';
+}
+
 export function normalize(c) {
   c = c && typeof c === 'object' ? c : {};
   const hero = c.hero || {}, about = c.about || {}, pricing = c.pricing || {}, shop = c.shop || {};
@@ -185,10 +196,11 @@ export function normalize(c) {
         name: str(r.name, 80),
         detail: str(r.detail, 120),
         quote: str(r.quote, 700),
+        video: videoLink(r.video),
         before: imageUrl(r.before),
         after: imageUrl(r.after),
         visible: bool(r.visible),
-      })).filter((r) => r.name || r.quote || r.before || r.after),
+      })).filter((r) => r.name || r.quote || r.before || r.after || r.video),
     },
     pricing: { title: str(pricing.title, 60), subtitle: str(pricing.subtitle, 200), categories },
     shop: {

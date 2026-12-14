@@ -580,19 +580,20 @@ views.results = () => {
         h('div', { class: 'grid2' },
           field('Name', it, 'name', { placeholder: 'e.g. Sarah M.' }),
           field('Result (optional)', it, 'detail', { placeholder: 'e.g. Lost 12kg in 12 weeks' })),
+        field('Video link (optional)', it, 'video', { kind: 'url', placeholder: 'https://youtube.com/…', hint: 'Upload the video to YouTube (set it to Unlisted), then paste the link here. YouTube, Vimeo or a direct .mp4 link all work.' }),
         field('Their words', it, 'quote', { kind: 'textarea', rows: 3, placeholder: 'What did they say about training with you?' }),
         toggle('Show on the website', it, 'visible', render),
         h('button', { class: 'btn danger', onclick: () => { if (confirm('Delete this result?')) { r.items.splice(i, 1); markDirty(); render(); } } }, 'Delete'),
       ]));
   });
   return [
-    h('p', { class: 'intro' }, 'Client testimonials and before/after photos. The "Results" section only appears on the site once at least one is showing. Only post a client\'s photo with their OK. You can add just a quote, just photos, or both.'),
+    h('p', { class: 'intro' }, 'Client testimonials: quotes, before/after photos and videos. The "Results" section only appears on the site once at least one is showing. Only post a client\'s photo with their OK. You can add any mix of quote, photos and a video.'),
     h('section', { class: 'card' }, h('h2', {}, 'Client results'), items,
       h('button', {
         class: 'btn add',
         onclick: () => {
           const id = newId('res');
-          r.items.push({ id, name: '', detail: '', quote: '', before: '', after: '', visible: true });
+          r.items.push({ id, name: '', detail: '', quote: '', video: '', before: '', after: '', visible: true });
           openState.add('res:' + id); markDirty(); render();
         },
       }, '+ Add a result')),
