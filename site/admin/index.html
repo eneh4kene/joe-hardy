@@ -303,12 +303,12 @@ function h(tag, attrs = {}, ...kids) {
   return el;
 }
 
-function notice(text, err) {
+function notice(text, err, sticky) {
   const n = document.getElementById('notice');
   n.textContent = text;
   n.className = 'notice show' + (err ? ' err' : '');
   clearTimeout(notice.t);
-  notice.t = setTimeout(() => n.className = 'notice' + (err ? ' err' : ''), err ? 6000 : 3000);
+  if (!sticky) notice.t = setTimeout(() => n.className = 'notice' + (err ? ' err' : ''), err ? 10000 : 3000);
 }
 
 function markDirty() {
@@ -430,10 +430,22 @@ function details(id, summaryKids, bodyKids, startOpen) {
 /* ════════════════════════════════════════════════════════════════════
    Photo upload: shrink on the phone first, then send
    ════════════════════════════════════════════════════════════════════ */
+async function decodeImage(file) {
+  try { return await createImageBitmap(file); } catch {}
+  // Some phones/browsers can't use createImageBitmap on big photos; an <img> still works.
+  const url = URL.createObjectURL(file);
+  try {
+    const img = new Image();
+    img.src = url;
+    await img.decode();
+    return img;
+  } finally { setTimeout(() => URL.revokeObjectURL(url), 5000); }
+}
+
 async function shrink(file) {
   if (file.type === 'image/gif') return file;
   try {
-    const bmp = await createImageBitmap(file);
+    const bmp = await decodeImage(file);
     const max = 1800;
     const scale = Math.min(1, max / Math.max(bmp.width, bmp.height));
     const canvas = document.createElement('canvas');
@@ -448,20 +460,40 @@ async function shrink(file) {
   }
 }
 
+let uploading = 0;
+function setUploading(delta) {
+  uploading += delta;
+  const save = document.getElementById('save');
+  if (uploading > 0) { save.disabled = true; }
+  else if (dirty) { save.disabled = false; }
+}
+
 function pickPhoto(onDone) {
-  const input = h('input', { type: 'file', accept: 'image/*' });
+  // The input must live in the page while the picker is open, or some phones drop the chosen photo.
+  const input = h('input', { type: 'file', accept: 'image/*', style: 'position:fixed;left:-9999px;top:0;opacity:0' });
+  document.body.appendChild(input);
+  const cleanup = () => setTimeout(() => input.remove(), 0);
+  input.addEventListener('cancel', cleanup);
   input.onchange = async () => {
     const file = input.files[0];
+    cleanup();
     if (!file) return;
-    notice('Uploading photo…');
+    setUploading(1);
+    notice('Uploading photo… please wait, don\'t press Save yet', false, true);
     try {
       const blob = await shrink(file);
+      if (blob.size > 5.5e6) throw new Error('That photo is too big for the website. Try a smaller one, or a screenshot of it.');
+      if (!/^image\/(jpeg|png|webp|gif)$/.test(blob.type || '')) {
+        throw new Error('This phone saved the photo in a format the site can\'t use (' + (file.type || 'unknown') + '). Please pick a normal JPG or PNG photo, or a screenshot of it.');
+      }
       const { url } = await api('upload', { method: 'POST', body: blob, headers: { 'content-type': blob.type || 'image/jpeg' } });
       onDone(url);
       markDirty();
-      notice('Photo added. Press "Save & publish" to put it live.');
+      notice('Photo added. Now press "Save & publish" to put it live.');
     } catch (err) {
-      notice(err.message, true);
+      notice('Photo not uploaded: ' + (err.message || 'something went wrong') + ' Please try again.', true);
+    } finally {
+      setUploading(-1);
     }
   };
   input.click();
@@ -851,6 +883,7 @@ function render() {
 }
 
 async function save() {
+  if (uploading > 0) { notice('A photo is still uploading. Wait a few seconds, then press Save.', true); return; }
   const btn = document.getElementById('save');
   btn.disabled = true; btn.textContent = 'Saving…';
   try {
